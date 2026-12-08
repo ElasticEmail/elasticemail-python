@@ -23,35 +23,37 @@ from typing import Any, ClassVar, Dict, List, Optional
 from ElasticEmail.models.email_job_failed_status import EmailJobFailedStatus
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class EmailJobStatus(BaseModel):
     """
     EmailJobStatus
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, description="ID number of your attachment", alias="ID")
+    id: Optional[StrictStr] = Field(default=None, description="ID number of your attachment", alias="ID", json_schema_extra={"examples": ["123456"]})
     status: Optional[StrictStr] = Field(default=None, description="Name of status: submitted, complete, in_progress", alias="Status")
     recipients_count: Optional[StrictInt] = Field(default=None, alias="RecipientsCount")
     failed: Optional[List[EmailJobFailedStatus]] = Field(default=None, alias="Failed")
-    failed_count: Optional[StrictInt] = Field(default=None, description="Total emails failed.", alias="FailedCount")
+    failed_count: Optional[StrictInt] = Field(default=None, description="Total emails failed.", alias="FailedCount", json_schema_extra={"examples": [1000]})
     sent: Optional[List[StrictStr]] = Field(default=None, alias="Sent")
-    sent_count: Optional[StrictInt] = Field(default=None, description="Total emails sent.", alias="SentCount")
-    delivered: Optional[List[StrictStr]] = Field(default=None, description="Number of delivered messages", alias="Delivered")
+    sent_count: Optional[StrictInt] = Field(default=None, description="Total emails sent.", alias="SentCount", json_schema_extra={"examples": [1000]})
+    delivered: Optional[List[StrictStr]] = Field(default=None, description="Number of delivered messages", alias="Delivered", json_schema_extra={"examples": [["1000"]]})
     delivered_count: Optional[StrictInt] = Field(default=None, alias="DeliveredCount")
     pending: Optional[List[StrictStr]] = Field(default=None, alias="Pending")
     pending_count: Optional[StrictInt] = Field(default=None, alias="PendingCount")
-    opened: Optional[List[StrictStr]] = Field(default=None, description="Number of opened messages", alias="Opened")
-    opened_count: Optional[StrictInt] = Field(default=None, description="Total emails opened.", alias="OpenedCount")
-    clicked: Optional[List[StrictStr]] = Field(default=None, description="Number of clicked messages", alias="Clicked")
-    clicked_count: Optional[StrictInt] = Field(default=None, description="Total emails clicked", alias="ClickedCount")
-    unsubscribed: Optional[List[StrictStr]] = Field(default=None, description="Number of unsubscribed messages", alias="Unsubscribed")
-    unsubscribed_count: Optional[StrictInt] = Field(default=None, description="Total emails unsubscribed", alias="UnsubscribedCount")
+    opened: Optional[List[StrictStr]] = Field(default=None, description="Number of opened messages", alias="Opened", json_schema_extra={"examples": [["1000"]]})
+    opened_count: Optional[StrictInt] = Field(default=None, description="Total emails opened.", alias="OpenedCount", json_schema_extra={"examples": [1000]})
+    clicked: Optional[List[StrictStr]] = Field(default=None, description="Number of clicked messages", alias="Clicked", json_schema_extra={"examples": [["1000"]]})
+    clicked_count: Optional[StrictInt] = Field(default=None, description="Total emails clicked", alias="ClickedCount", json_schema_extra={"examples": [1000]})
+    unsubscribed: Optional[List[StrictStr]] = Field(default=None, description="Number of unsubscribed messages", alias="Unsubscribed", json_schema_extra={"examples": [["1000"]]})
+    unsubscribed_count: Optional[StrictInt] = Field(default=None, description="Total emails unsubscribed", alias="UnsubscribedCount", json_schema_extra={"examples": [1000]})
     abuse_reports: Optional[List[StrictStr]] = Field(default=None, alias="AbuseReports")
     abuse_reports_count: Optional[StrictInt] = Field(default=None, alias="AbuseReportsCount")
     message_ids: Optional[List[StrictStr]] = Field(default=None, description="List of all MessageIDs for this job.", alias="MessageIDs")
     __properties: ClassVar[List[str]] = ["ID", "Status", "RecipientsCount", "Failed", "FailedCount", "Sent", "SentCount", "Delivered", "DeliveredCount", "Pending", "PendingCount", "Opened", "OpenedCount", "Clicked", "ClickedCount", "Unsubscribed", "UnsubscribedCount", "AbuseReports", "AbuseReportsCount", "MessageIDs"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -63,8 +65,7 @@ class EmailJobStatus(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -93,8 +94,7 @@ class EmailJobStatus(BaseModel):
         _items = []
         if self.failed:
             for _item_failed in self.failed:
-                if _item_failed:
-                    _items.append(_item_failed.to_dict())
+                _items.append(_item_failed.to_dict() if _item_failed is not None else None)
             _dict['Failed'] = _items
         return _dict
 

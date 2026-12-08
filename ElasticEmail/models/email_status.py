@@ -25,6 +25,7 @@ from ElasticEmail.models.log_job_status import LogJobStatus
 from ElasticEmail.models.message_category_enum import MessageCategoryEnum
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class EmailStatus(BaseModel):
     """
@@ -40,13 +41,14 @@ class EmailStatus(BaseModel):
     date_opened: Optional[datetime] = Field(default=None, description="Date when the email changed the status to 'opened'", alias="DateOpened")
     date_clicked: Optional[datetime] = Field(default=None, description="Date when the email changed the status to 'clicked'", alias="DateClicked")
     error_message: Optional[StrictStr] = Field(default=None, description="Detailed error or bounced message.", alias="ErrorMessage")
-    transaction_id: Optional[StrictStr] = Field(default=None, description="ID number of transaction", alias="TransactionID")
+    transaction_id: Optional[StrictStr] = Field(default=None, description="ID number of transaction", alias="TransactionID", json_schema_extra={"examples": ["TransactionID"]})
     envelope_from: Optional[StrictStr] = Field(default=None, description="Envelope from address", alias="EnvelopeFrom")
     error_category: Optional[MessageCategoryEnum] = Field(default=MessageCategoryEnum.UNKNOWN, alias="ErrorCategory")
     __properties: ClassVar[List[str]] = ["From", "To", "Date", "Status", "StatusName", "StatusChangeDate", "DateSent", "DateOpened", "DateClicked", "ErrorMessage", "TransactionID", "EnvelopeFrom", "ErrorCategory"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -58,8 +60,7 @@ class EmailStatus(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

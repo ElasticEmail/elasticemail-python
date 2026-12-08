@@ -24,16 +24,17 @@ from typing import Any, ClassVar, Dict, List, Optional
 from ElasticEmail.models.webhook_delivery_method import WebhookDeliveryMethod
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class Webhook(BaseModel):
     """
     Notification webhook setting
     """ # noqa: E501
     webhook_id: Optional[StrictStr] = Field(default=None, description="Public webhook ID", alias="WebhookID")
-    name: Optional[StrictStr] = Field(default=None, description="Filename", alias="Name")
+    name: Optional[StrictStr] = Field(default=None, description="Filename", alias="Name", json_schema_extra={"examples": ["attachment.txt"]})
     date_created: Optional[datetime] = Field(default=None, description="Creation date.", alias="DateCreated")
     date_updated: Optional[datetime] = Field(default=None, description="Last change date", alias="DateUpdated")
-    url: Optional[StrictStr] = Field(default=None, description="URL of notification.", alias="URL")
+    url: Optional[StrictStr] = Field(default=None, description="URL of notification.", alias="URL", json_schema_extra={"examples": ["http://address.for.notification.com"]})
     notify_once_per_email: Optional[StrictBool] = Field(default=None, alias="NotifyOncePerEmail")
     notification_for_sent: Optional[StrictBool] = Field(default=None, alias="NotificationForSent")
     notification_for_opened: Optional[StrictBool] = Field(default=None, alias="NotificationForOpened")
@@ -48,7 +49,8 @@ class Webhook(BaseModel):
     __properties: ClassVar[List[str]] = ["WebhookID", "Name", "DateCreated", "DateUpdated", "URL", "NotifyOncePerEmail", "NotificationForSent", "NotificationForOpened", "NotificationForClicked", "NotificationForUnsubscribed", "NotificationForAbuseReport", "NotificationForError", "IsEnabled", "SigningEnabled", "DeliveryMethod", "SigningSecret"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -60,8 +62,7 @@ class Webhook(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

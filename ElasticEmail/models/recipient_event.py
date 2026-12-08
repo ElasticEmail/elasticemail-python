@@ -25,19 +25,20 @@ from ElasticEmail.models.event_type import EventType
 from ElasticEmail.models.message_category import MessageCategory
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class RecipientEvent(BaseModel):
     """
     Detailed information about message recipient
     """ # noqa: E501
-    transaction_id: Optional[StrictStr] = Field(default=None, description="ID number of transaction", alias="TransactionID")
-    msg_id: Optional[StrictStr] = Field(default=None, description="ID number of selected message.", alias="MsgID")
-    from_email: Optional[StrictStr] = Field(default=None, description="Default From: email address.", alias="FromEmail")
-    to: Optional[StrictStr] = Field(default=None, description="Ending date for search in YYYY-MM-DDThh:mm:ss format.", alias="To")
-    subject: Optional[StrictStr] = Field(default=None, description="Default subject of email.", alias="Subject")
+    transaction_id: Optional[StrictStr] = Field(default=None, description="ID number of transaction", alias="TransactionID", json_schema_extra={"examples": ["TransactionID"]})
+    msg_id: Optional[StrictStr] = Field(default=None, description="ID number of selected message.", alias="MsgID", json_schema_extra={"examples": ["ABCDE_9RPhSWiaJq_ab1g1"]})
+    from_email: Optional[StrictStr] = Field(default=None, description="Default From: email address.", alias="FromEmail", json_schema_extra={"examples": ["sender@yourdomain.com"]})
+    to: Optional[StrictStr] = Field(default=None, description="Ending date for search in YYYY-MM-DDThh:mm:ss format.", alias="To", json_schema_extra={"examples": ["2001-01-01T01:01:01"]})
+    subject: Optional[StrictStr] = Field(default=None, description="Default subject of email.", alias="Subject", json_schema_extra={"examples": ["Hello!"]})
     event_type: Optional[EventType] = Field(default=EventType.SUBMISSION, alias="EventType")
     event_date: Optional[datetime] = Field(default=None, description="Creation date", alias="EventDate")
-    channel_name: Optional[StrictStr] = Field(default=None, description="Name of selected channel.", alias="ChannelName")
+    channel_name: Optional[StrictStr] = Field(default=None, description="Name of selected channel.", alias="ChannelName", json_schema_extra={"examples": ["Channel01"]})
     message_category: Optional[MessageCategory] = Field(default=MessageCategory.UNKNOWN, alias="MessageCategory")
     next_try_on: Optional[datetime] = Field(default=None, description="Date of next try", alias="NextTryOn")
     message: Optional[StrictStr] = Field(default=None, description="Error message if sending has failed (FailedAttempt or Bounce)", alias="Message")
@@ -46,7 +47,8 @@ class RecipientEvent(BaseModel):
     __properties: ClassVar[List[str]] = ["TransactionID", "MsgID", "FromEmail", "To", "Subject", "EventType", "EventDate", "ChannelName", "MessageCategory", "NextTryOn", "Message", "IPAddress", "PoolName"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -58,8 +60,7 @@ class RecipientEvent(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

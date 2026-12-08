@@ -23,21 +23,23 @@ from typing import Any, ClassVar, Dict, List, Optional
 from ElasticEmail.models.encoding_type import EncodingType
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class Options(BaseModel):
     """
     E-mail configuration
     """ # noqa: E501
     time_offset: Optional[StrictInt] = Field(default=None, description="By how long should an e-mail be delayed (in minutes). Maximum is 35 days.", alias="TimeOffset")
-    pool_name: Optional[StrictStr] = Field(default=None, description="Name of your custom IP Pool to be used in the sending process", alias="PoolName")
-    channel_name: Optional[StrictStr] = Field(default=None, description="Name of selected channel.", alias="ChannelName")
+    pool_name: Optional[StrictStr] = Field(default=None, description="Name of your custom IP Pool to be used in the sending process", alias="PoolName", json_schema_extra={"examples": ["My Custom Pool"]})
+    channel_name: Optional[StrictStr] = Field(default=None, description="Name of selected channel.", alias="ChannelName", json_schema_extra={"examples": ["Channel01"]})
     encoding: Optional[EncodingType] = Field(default=EncodingType.USERPROVIDED, alias="Encoding")
-    track_opens: Optional[StrictBool] = Field(default=None, description="Should the opens be tracked? If no value has been provided, Account's default setting will be used.", alias="TrackOpens")
-    track_clicks: Optional[StrictBool] = Field(default=None, description="Should the clicks be tracked? If no value has been provided, Account's default setting will be used.", alias="TrackClicks")
+    track_opens: Optional[StrictBool] = Field(default=None, description="Should the opens be tracked? If no value has been provided, Account's default setting will be used.", alias="TrackOpens", json_schema_extra={"examples": [True]})
+    track_clicks: Optional[StrictBool] = Field(default=None, description="Should the clicks be tracked? If no value has been provided, Account's default setting will be used.", alias="TrackClicks", json_schema_extra={"examples": [True]})
     __properties: ClassVar[List[str]] = ["TimeOffset", "PoolName", "ChannelName", "Encoding", "TrackOpens", "TrackClicks"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -49,8 +51,7 @@ class Options(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

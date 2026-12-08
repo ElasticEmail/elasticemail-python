@@ -327,7 +327,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **verifications_files_by_id_result_download_get**
-> bytearray verifications_files_by_id_result_download_get(id)
+> bytes verifications_files_by_id_result_download_get(id)
 
 Download File Verification Result
 
@@ -385,7 +385,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-**bytearray**
+**bytes**
 
 ### Authorization
 
@@ -601,7 +601,7 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.VerificationsApi(api_client)
-    file = None # bytearray |  (optional)
+    file = None # bytes |  (optional)
 
     try:
         # Upload File with Emails
@@ -619,7 +619,7 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **file** | **bytearray**|  | [optional] 
+ **file** | **bytes**|  | [optional] 
 
 ### Return type
 

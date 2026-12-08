@@ -22,29 +22,31 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class ChannelLogStatusSummary(BaseModel):
     """
     Summary of channel log status
     """ # noqa: E501
     channel_name: Optional[StrictStr] = Field(default=None, description="Channel name", alias="ChannelName")
-    recipients: Optional[StrictInt] = Field(default=None, description="Number of recipients", alias="Recipients")
-    email_total: Optional[StrictInt] = Field(default=None, description="Number of emails", alias="EmailTotal")
-    sms_total: Optional[StrictInt] = Field(default=None, description="Number of SMS", alias="SmsTotal")
-    delivered: Optional[StrictInt] = Field(default=None, description="Number of delivered messages", alias="Delivered")
-    bounced: Optional[StrictInt] = Field(default=None, description="Number of bounced messages", alias="Bounced")
-    in_progress: Optional[StrictInt] = Field(default=None, description="Number of messages in progress", alias="InProgress")
-    opened: Optional[StrictInt] = Field(default=None, description="Number of opened messages", alias="Opened")
-    clicked: Optional[StrictInt] = Field(default=None, description="Number of clicked messages", alias="Clicked")
-    unsubscribed: Optional[StrictInt] = Field(default=None, description="Number of unsubscribed messages", alias="Unsubscribed")
-    complaints: Optional[StrictInt] = Field(default=None, description="Number of complaint messages", alias="Complaints")
-    inbound: Optional[StrictInt] = Field(default=None, description="Number of inbound messages", alias="Inbound")
-    manual_cancel: Optional[StrictInt] = Field(default=None, description="Number of manually cancelled messages", alias="ManualCancel")
-    not_delivered: Optional[StrictInt] = Field(default=None, description="Number of messages flagged with 'Not Delivered'", alias="NotDelivered")
+    recipients: Optional[StrictInt] = Field(default=None, description="Number of recipients", alias="Recipients", json_schema_extra={"examples": [1234]})
+    email_total: Optional[StrictInt] = Field(default=None, description="Number of emails", alias="EmailTotal", json_schema_extra={"examples": [1234]})
+    sms_total: Optional[StrictInt] = Field(default=None, description="Number of SMS", alias="SmsTotal", json_schema_extra={"examples": [12]})
+    delivered: Optional[StrictInt] = Field(default=None, description="Number of delivered messages", alias="Delivered", json_schema_extra={"examples": [1000]})
+    bounced: Optional[StrictInt] = Field(default=None, description="Number of bounced messages", alias="Bounced", json_schema_extra={"examples": [1000]})
+    in_progress: Optional[StrictInt] = Field(default=None, description="Number of messages in progress", alias="InProgress", json_schema_extra={"examples": [1234]})
+    opened: Optional[StrictInt] = Field(default=None, description="Number of opened messages", alias="Opened", json_schema_extra={"examples": [1000]})
+    clicked: Optional[StrictInt] = Field(default=None, description="Number of clicked messages", alias="Clicked", json_schema_extra={"examples": [1000]})
+    unsubscribed: Optional[StrictInt] = Field(default=None, description="Number of unsubscribed messages", alias="Unsubscribed", json_schema_extra={"examples": [1000]})
+    complaints: Optional[StrictInt] = Field(default=None, description="Number of complaint messages", alias="Complaints", json_schema_extra={"examples": [1000]})
+    inbound: Optional[StrictInt] = Field(default=None, description="Number of inbound messages", alias="Inbound", json_schema_extra={"examples": [1000]})
+    manual_cancel: Optional[StrictInt] = Field(default=None, description="Number of manually cancelled messages", alias="ManualCancel", json_schema_extra={"examples": [1000]})
+    not_delivered: Optional[StrictInt] = Field(default=None, description="Number of messages flagged with 'Not Delivered'", alias="NotDelivered", json_schema_extra={"examples": [0]})
     __properties: ClassVar[List[str]] = ["ChannelName", "Recipients", "EmailTotal", "SmsTotal", "Delivered", "Bounced", "InProgress", "Opened", "Clicked", "Unsubscribed", "Complaints", "Inbound", "ManualCancel", "NotDelivered"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -56,8 +58,7 @@ class ChannelLogStatusSummary(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

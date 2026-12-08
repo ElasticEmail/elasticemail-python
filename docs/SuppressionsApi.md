@@ -138,7 +138,7 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.SuppressionsApi(api_client)
-    file = None # bytearray |  (optional)
+    file = None # bytes |  (optional)
 
     try:
         # Add Bounces Async
@@ -154,7 +154,7 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **file** | **bytearray**|  | [optional] 
+ **file** | **bytes**|  | [optional] 
 
 ### Return type
 
@@ -531,7 +531,7 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.SuppressionsApi(api_client)
-    file = None # bytearray |  (optional)
+    file = None # bytes |  (optional)
 
     try:
         # Add Complaints Async
@@ -547,7 +547,7 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **file** | **bytearray**|  | [optional] 
+ **file** | **bytes**|  | [optional] 
 
 ### Return type
 
@@ -850,7 +850,7 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.SuppressionsApi(api_client)
-    file = None # bytearray |  (optional)
+    file = None # bytes |  (optional)
 
     try:
         # Add Unsubscribes Async
@@ -866,7 +866,7 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **file** | **bytearray**|  | [optional] 
+ **file** | **bytes**|  | [optional] 
 
 ### Return type
 

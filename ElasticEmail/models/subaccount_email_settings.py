@@ -22,23 +22,25 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, Strict
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class SubaccountEmailSettings(BaseModel):
     """
     Settings related to sending emails
     """ # noqa: E501
-    monthly_refill_credits: Optional[StrictInt] = Field(default=None, description="Amount of credits added to Account automatically", alias="MonthlyRefillCredits")
-    requires_email_credits: Optional[StrictBool] = Field(default=None, description="True, if Account needs credits to send emails. Otherwise, false", alias="RequiresEmailCredits")
-    email_size_limit: Optional[StrictInt] = Field(default=None, description="Maximum size of email including attachments in MB's", alias="EmailSizeLimit")
-    daily_send_limit: Optional[StrictInt] = Field(default=None, description="Amount of emails Account can send daily", alias="DailySendLimit")
+    monthly_refill_credits: Optional[StrictInt] = Field(default=None, description="Amount of credits added to Account automatically", alias="MonthlyRefillCredits", json_schema_extra={"examples": [1000]})
+    requires_email_credits: Optional[StrictBool] = Field(default=None, description="True, if Account needs credits to send emails. Otherwise, false", alias="RequiresEmailCredits", json_schema_extra={"examples": [True]})
+    email_size_limit: Optional[StrictInt] = Field(default=None, description="Maximum size of email including attachments in MB's", alias="EmailSizeLimit", json_schema_extra={"examples": [10]})
+    daily_send_limit: Optional[StrictInt] = Field(default=None, description="Amount of emails Account can send daily", alias="DailySendLimit", json_schema_extra={"examples": [100000]})
     max_contacts: Optional[StrictInt] = Field(default=None, description="Maximum number of contacts the Account can have. 0 means that parent account's limit is used.", alias="MaxContacts")
     enable_private_ip_purchase: Optional[StrictBool] = Field(default=None, description="Can the SubAccount purchase Private IP for themselves", alias="EnablePrivateIPPurchase")
-    pool_name: Optional[StrictStr] = Field(default=None, description="Name of your custom IP Pool to be used in the sending process", alias="PoolName")
+    pool_name: Optional[StrictStr] = Field(default=None, description="Name of your custom IP Pool to be used in the sending process", alias="PoolName", json_schema_extra={"examples": ["My Custom Pool"]})
     valid_sender_domain_only: Optional[StrictBool] = Field(default=None, alias="ValidSenderDomainOnly")
     __properties: ClassVar[List[str]] = ["MonthlyRefillCredits", "RequiresEmailCredits", "EmailSizeLimit", "DailySendLimit", "MaxContacts", "EnablePrivateIPPurchase", "PoolName", "ValidSenderDomainOnly"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -50,8 +52,7 @@ class SubaccountEmailSettings(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

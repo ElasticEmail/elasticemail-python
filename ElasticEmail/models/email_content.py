@@ -25,27 +25,29 @@ from ElasticEmail.models.message_attachment import MessageAttachment
 from ElasticEmail.models.utm import Utm
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class EmailContent(BaseModel):
     """
     Proper e-mail content
     """ # noqa: E501
     body: Optional[List[BodyPart]] = Field(default=None, description="List of e-mail body parts, with user-provided MIME types (text/html, text/plain etc)", alias="Body")
-    merge: Optional[Dict[str, StrictStr]] = Field(default=None, description="A key-value collection of custom merge fields, shared between recipients. Should be used in e-mail body like so: {firstname}, {lastname} etc.", alias="Merge")
+    merge: Optional[Dict[str, StrictStr]] = Field(default=None, description="A key-value collection of custom merge fields, shared between recipients. Should be used in e-mail body like so: {firstname}, {lastname} etc.", alias="Merge", json_schema_extra={"examples": [{"age": "34", "city": "New York"}]})
     attachments: Optional[List[MessageAttachment]] = Field(default=None, description="Attachments provided by sending binary data", alias="Attachments")
-    headers: Optional[Dict[str, StrictStr]] = Field(default=None, description="A key-value collection of custom e-mail headers.", alias="Headers")
+    headers: Optional[Dict[str, StrictStr]] = Field(default=None, description="A key-value collection of custom e-mail headers.", alias="Headers", json_schema_extra={"examples": [{"age": "34", "city": "New York"}]})
     postback: Optional[StrictStr] = Field(default=None, description="Postback header.", alias="Postback")
-    envelope_from: Optional[StrictStr] = Field(default=None, description="E-mail with an optional name to be used as the envelope from address (e.g.: John Doe <email@domain.com>)", alias="EnvelopeFrom")
-    var_from: StrictStr = Field(description="Your e-mail with an optional name (e.g.: John Doe <email@domain.com>)", alias="From")
-    reply_to: Optional[StrictStr] = Field(default=None, description="To what addresses should the recipients reply to (e.g. John Doe <email@domain.com>)", alias="ReplyTo")
-    subject: Optional[StrictStr] = Field(default=None, description="Default subject of email.", alias="Subject")
-    template_name: Optional[StrictStr] = Field(default=None, description="Name of template.", alias="TemplateName")
-    attach_files: Optional[List[StrictStr]] = Field(default=None, description="Names of previously uploaded files that should be sent as downloadable attachments", alias="AttachFiles")
+    envelope_from: Optional[StrictStr] = Field(default=None, description="E-mail with an optional name to be used as the envelope from address (e.g.: John Doe <email@domain.com>)", alias="EnvelopeFrom", json_schema_extra={"examples": ["John Doe <email@domain.com>"]})
+    var_from: StrictStr = Field(description="Your e-mail with an optional name (e.g.: John Doe <email@domain.com>)", alias="From", json_schema_extra={"examples": ["John Doe <email@domain.com>"]})
+    reply_to: Optional[StrictStr] = Field(default=None, description="To what addresses should the recipients reply to (e.g. John Doe <email@domain.com>)", alias="ReplyTo", json_schema_extra={"examples": ["John Doe <email@domain.com>,John Doe2 <email2@domain.com>"]})
+    subject: Optional[StrictStr] = Field(default=None, description="Default subject of email.", alias="Subject", json_schema_extra={"examples": ["Hello!"]})
+    template_name: Optional[StrictStr] = Field(default=None, description="Name of template.", alias="TemplateName", json_schema_extra={"examples": ["Template01"]})
+    attach_files: Optional[List[StrictStr]] = Field(default=None, description="Names of previously uploaded files that should be sent as downloadable attachments", alias="AttachFiles", json_schema_extra={"examples": [["preuploaded.jpg"]]})
     utm: Optional[Utm] = Field(default=None, alias="Utm")
     __properties: ClassVar[List[str]] = ["Body", "Merge", "Attachments", "Headers", "Postback", "EnvelopeFrom", "From", "ReplyTo", "Subject", "TemplateName", "AttachFiles", "Utm"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -57,8 +59,7 @@ class EmailContent(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -87,15 +88,13 @@ class EmailContent(BaseModel):
         _items = []
         if self.body:
             for _item_body in self.body:
-                if _item_body:
-                    _items.append(_item_body.to_dict())
+                _items.append(_item_body.to_dict() if _item_body is not None else None)
             _dict['Body'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in attachments (list)
         _items = []
         if self.attachments:
             for _item_attachments in self.attachments:
-                if _item_attachments:
-                    _items.append(_item_attachments.to_dict())
+                _items.append(_item_attachments.to_dict() if _item_attachments is not None else None)
             _dict['Attachments'] = _items
         # override the default output from pydantic by calling `to_dict()` of utm
         if self.utm:

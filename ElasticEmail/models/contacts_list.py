@@ -23,19 +23,21 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class ContactsList(BaseModel):
     """
     List of Lists, with detailed data about its contents.
     """ # noqa: E501
-    list_name: Optional[StrictStr] = Field(default=None, description="Name of your list.", alias="ListName")
-    public_list_id: Optional[StrictStr] = Field(default=None, description="ID code of list. Please note that this is different from the listid field.", alias="PublicListID")
+    list_name: Optional[StrictStr] = Field(default=None, description="Name of your list.", alias="ListName", json_schema_extra={"examples": ["My List 1"]})
+    public_list_id: Optional[StrictStr] = Field(default=None, description="ID code of list. Please note that this is different from the listid field.", alias="PublicListID", json_schema_extra={"examples": ["E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F"]})
     date_added: Optional[datetime] = Field(default=None, description="Date of creation in YYYY-MM-DDThh:ii:ss format", alias="DateAdded")
-    allow_unsubscribe: Optional[StrictBool] = Field(default=None, description="True: Allow unsubscribing from this list. Otherwise, false", alias="AllowUnsubscribe")
+    allow_unsubscribe: Optional[StrictBool] = Field(default=None, description="True: Allow unsubscribing from this list. Otherwise, false", alias="AllowUnsubscribe", json_schema_extra={"examples": [False]})
     __properties: ClassVar[List[str]] = ["ListName", "PublicListID", "DateAdded", "AllowUnsubscribe"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -47,8 +49,7 @@ class ContactsList(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

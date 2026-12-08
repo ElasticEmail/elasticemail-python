@@ -25,14 +25,15 @@ from ElasticEmail.models.delivery_optimization_type import DeliveryOptimizationT
 from ElasticEmail.models.split_options import SplitOptions
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class CampaignOptions(BaseModel):
     """
     Different send options for a Campaign
     """ # noqa: E501
     delivery_optimization: Optional[DeliveryOptimizationType] = Field(default=DeliveryOptimizationType.NONE, alias="DeliveryOptimization")
-    track_opens: Optional[StrictBool] = Field(default=None, description="Should the opens be tracked? If no value has been provided, Account's default setting will be used.", alias="TrackOpens")
-    track_clicks: Optional[StrictBool] = Field(default=None, description="Should the clicks be tracked? If no value has been provided, Account's default setting will be used.", alias="TrackClicks")
+    track_opens: Optional[StrictBool] = Field(default=None, description="Should the opens be tracked? If no value has been provided, Account's default setting will be used.", alias="TrackOpens", json_schema_extra={"examples": [True]})
+    track_clicks: Optional[StrictBool] = Field(default=None, description="Should the clicks be tracked? If no value has been provided, Account's default setting will be used.", alias="TrackClicks", json_schema_extra={"examples": [True]})
     schedule_for: Optional[datetime] = Field(default=None, description="Date when this Campaign is scheduled to be sent on", alias="ScheduleFor")
     trigger_frequency: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="How often (in minutes) to send the campaign", alias="TriggerFrequency")
     trigger_count: Optional[StrictInt] = Field(default=None, description="How many times send the campaign", alias="TriggerCount")
@@ -41,7 +42,8 @@ class CampaignOptions(BaseModel):
     __properties: ClassVar[List[str]] = ["DeliveryOptimization", "TrackOpens", "TrackClicks", "ScheduleFor", "TriggerFrequency", "TriggerCount", "SplitOptions", "SendAtLocalTime"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -53,8 +55,7 @@ class CampaignOptions(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

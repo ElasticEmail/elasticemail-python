@@ -22,18 +22,20 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBytes, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class FilePayload(BaseModel):
     """
     FilePayload
     """ # noqa: E501
     binary_content: Union[StrictBytes, StrictStr] = Field(description="Content of the file sent as binary data", alias="BinaryContent")
-    name: Optional[StrictStr] = Field(default=None, description="Filename", alias="Name")
+    name: Optional[StrictStr] = Field(default=None, description="Filename", alias="Name", json_schema_extra={"examples": ["attachment.txt"]})
     content_type: Optional[StrictStr] = Field(default=None, description="Type of file's content (e.g. image/jpeg)", alias="ContentType")
     __properties: ClassVar[List[str]] = ["BinaryContent", "Name", "ContentType"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -45,8 +47,7 @@ class FilePayload(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

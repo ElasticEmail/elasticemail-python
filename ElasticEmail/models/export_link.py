@@ -22,17 +22,19 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class ExportLink(BaseModel):
     """
     ExportLink
     """ # noqa: E501
     link: Optional[StrictStr] = Field(default=None, description="Direct URL to the exported file", alias="Link")
-    public_export_id: Optional[StrictStr] = Field(default=None, description="ID of the exported file", alias="PublicExportID")
+    public_export_id: Optional[StrictStr] = Field(default=None, description="ID of the exported file", alias="PublicExportID", json_schema_extra={"examples": ["E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F"]})
     __properties: ClassVar[List[str]] = ["Link", "PublicExportID"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -44,8 +46,7 @@ class ExportLink(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

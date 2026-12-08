@@ -194,7 +194,15 @@ Name | Type | Description  | Notes
 
 Send Bulk Emails CSV
 
-Send to a list of contacts submitted in a CSV data file. The first column in the CSV must be the email address and the CSV must contain a header row. Additional fields can be included with a named header row and can be merged with the template using {merge} tags in the content.                           Example CSV:                           email, firstname, lastname              test1@gmail.com, michael, smith              test2@gmail.com, janet, smith                           Merge file must not be empty. Required Access Level: SendHttp
+Send to a list of contacts submitted in a CSV data file. The first column in the CSV must be the email address and the CSV must contain a header row. Additional fields can be included with a named header row and can be merged with the template using {merge} tags in the content.
+            
+             Example CSV:
+            
+             email, firstname, lastname
+             test1@gmail.com, michael, smith
+             test2@gmail.com, janet, smith
+            
+             Merge file must not be empty. Required Access Level: SendHttp
 
 ### Example
 

@@ -22,17 +22,19 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class EmailSend(BaseModel):
     """
     EmailSend
     """ # noqa: E501
-    transaction_id: Optional[StrictStr] = Field(default=None, description="ID number of transaction", alias="TransactionID")
-    message_id: Optional[StrictStr] = Field(default=None, description="Unique identifier for this email.", alias="MessageID")
+    transaction_id: Optional[StrictStr] = Field(default=None, description="ID number of transaction", alias="TransactionID", json_schema_extra={"examples": ["TransactionID"]})
+    message_id: Optional[StrictStr] = Field(default=None, description="Unique identifier for this email.", alias="MessageID", json_schema_extra={"examples": ["-HHGPM_9RPhSMiaJq_ab4g3"]})
     __properties: ClassVar[List[str]] = ["TransactionID", "MessageID"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -44,8 +46,7 @@ class EmailSend(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
