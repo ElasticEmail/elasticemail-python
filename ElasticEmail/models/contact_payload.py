@@ -24,21 +24,23 @@ from ElasticEmail.models.consent_data import ConsentData
 from ElasticEmail.models.contact_status import ContactStatus
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class ContactPayload(BaseModel):
     """
     ContactPayload
     """ # noqa: E501
-    email: StrictStr = Field(description="Proper email address.", alias="Email")
+    email: StrictStr = Field(description="Proper email address.", alias="Email", json_schema_extra={"examples": ["mail@example.com"]})
     status: Optional[ContactStatus] = Field(default=ContactStatus.TRANSACTIONAL, alias="Status")
-    first_name: Optional[StrictStr] = Field(default=None, description="First name.", alias="FirstName")
-    last_name: Optional[StrictStr] = Field(default=None, description="Last name.", alias="LastName")
-    custom_fields: Optional[Dict[str, StrictStr]] = Field(default=None, description="A key-value collection of custom contact fields which can be used in the system. Only already existing custom fields will be saved.", alias="CustomFields")
+    first_name: Optional[StrictStr] = Field(default=None, description="First name.", alias="FirstName", json_schema_extra={"examples": ["Fred"]})
+    last_name: Optional[StrictStr] = Field(default=None, description="Last name.", alias="LastName", json_schema_extra={"examples": ["Flintstone"]})
+    custom_fields: Optional[Dict[str, StrictStr]] = Field(default=None, description="A key-value collection of custom contact fields which can be used in the system. Only already existing custom fields will be saved.", alias="CustomFields", json_schema_extra={"examples": [{"age": "34", "city": "New York"}]})
     consent: Optional[ConsentData] = Field(default=None, alias="Consent")
     __properties: ClassVar[List[str]] = ["Email", "Status", "FirstName", "LastName", "CustomFields", "Consent"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -50,8 +52,7 @@ class ContactPayload(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

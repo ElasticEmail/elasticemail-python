@@ -25,13 +25,14 @@ from ElasticEmail.models.email_predicted_validation_status import EmailPredicted
 from ElasticEmail.models.email_validation_status import EmailValidationStatus
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class EmailValidationResult(BaseModel):
     """
     EmailValidationResult
     """ # noqa: E501
     account: Optional[StrictStr] = Field(default=None, description="Local part of an email", alias="Account")
-    domain: Optional[StrictStr] = Field(default=None, description="Name of selected domain.", alias="Domain")
+    domain: Optional[StrictStr] = Field(default=None, description="Name of selected domain.", alias="Domain", json_schema_extra={"examples": ["example.com"]})
     email: Optional[StrictStr] = Field(default=None, description="Full email address that was verified", alias="Email")
     suggested_spelling: Optional[StrictStr] = Field(default=None, description="Suggested spelling if a possible mistake was found", alias="SuggestedSpelling")
     disposable: Optional[StrictBool] = Field(default=None, description="Does the email have a temporary domain", alias="Disposable")
@@ -44,7 +45,8 @@ class EmailValidationResult(BaseModel):
     __properties: ClassVar[List[str]] = ["Account", "Domain", "Email", "SuggestedSpelling", "Disposable", "Role", "Reason", "DateAdded", "Result", "PredictedScore", "PredictedStatus"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -56,8 +58,7 @@ class EmailValidationResult(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

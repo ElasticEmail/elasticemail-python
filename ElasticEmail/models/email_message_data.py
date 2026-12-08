@@ -25,6 +25,7 @@ from ElasticEmail.models.email_recipient import EmailRecipient
 from ElasticEmail.models.options import Options
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class EmailMessageData(BaseModel):
     """
@@ -36,7 +37,8 @@ class EmailMessageData(BaseModel):
     __properties: ClassVar[List[str]] = ["Recipients", "Content", "Options"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -48,8 +50,7 @@ class EmailMessageData(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -78,8 +79,7 @@ class EmailMessageData(BaseModel):
         _items = []
         if self.recipients:
             for _item_recipients in self.recipients:
-                if _item_recipients:
-                    _items.append(_item_recipients.to_dict())
+                _items.append(_item_recipients.to_dict() if _item_recipients is not None else None)
             _dict['Recipients'] = _items
         # override the default output from pydantic by calling `to_dict()` of content
         if self.content:

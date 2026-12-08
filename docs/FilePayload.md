@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**binary_content** | **bytearray** | Content of the file sent as binary data | 
+**binary_content** | **bytes** | Content of the file sent as binary data | 
 **name** | **str** | Filename | [optional] 
 **content_type** | **str** | Type of file&#39;s content (e.g. image/jpeg) | [optional] 
 

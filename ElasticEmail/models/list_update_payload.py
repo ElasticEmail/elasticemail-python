@@ -22,17 +22,19 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class ListUpdatePayload(BaseModel):
     """
     ListUpdatePayload
     """ # noqa: E501
-    new_list_name: Optional[StrictStr] = Field(default=None, description="Name of your list if you want to change it.", alias="NewListName")
-    allow_unsubscribe: Optional[StrictBool] = Field(default=None, description="True: Allow unsubscribing from this list. Otherwise, false", alias="AllowUnsubscribe")
+    new_list_name: Optional[StrictStr] = Field(default=None, description="Name of your list if you want to change it.", alias="NewListName", json_schema_extra={"examples": ["My List 2"]})
+    allow_unsubscribe: Optional[StrictBool] = Field(default=None, description="True: Allow unsubscribing from this list. Otherwise, false", alias="AllowUnsubscribe", json_schema_extra={"examples": [False]})
     __properties: ClassVar[List[str]] = ["NewListName", "AllowUnsubscribe"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -44,8 +46,7 @@ class ListUpdatePayload(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

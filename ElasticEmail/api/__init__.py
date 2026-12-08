@@ -1,6 +1,8 @@
 # flake8: noqa
 
 # import apis into api package
+from ElasticEmail.api.account_api import AccountApi
+from ElasticEmail.api.accounts_api import AccountsApi
 from ElasticEmail.api.campaigns_api import CampaignsApi
 from ElasticEmail.api.contacts_api import ContactsApi
 from ElasticEmail.api.domains_api import DomainsApi

@@ -448,10 +448,10 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    file_format = Csv # ExportFileFormats | Format of the exported file (optional) (default to Csv)
+    file_format = 'Csv' # ExportFileFormats | Format of the exported file (optional) (default to 'Csv')
     rule = 'Status%20=%20Engaged' # str | Query used for filtering. (optional)
     emails = ['[\"mail@contact.com,mail1@contact.com,mail2@contact.com\"]'] # List[str] | Comma delimited list of contact emails (optional)
-    compression_format = None # CompressionFormat | FileResponse compression format. None or Zip. (optional) (default to None)
+    compression_format = 'None' # CompressionFormat | FileResponse compression format. None or Zip. (optional) (default to 'None')
     file_name = 'filename.txt' # str | Name of your file including extension. (optional)
 
     try:
@@ -470,10 +470,10 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **file_format** | [**ExportFileFormats**](.md)| Format of the exported file | [optional] [default to Csv]
+ **file_format** | [**ExportFileFormats**](.md)| Format of the exported file | [optional] [default to &#39;Csv&#39;]
  **rule** | **str**| Query used for filtering. | [optional] 
  **emails** | [**List[str]**](str.md)| Comma delimited list of contact emails | [optional] 
- **compression_format** | [**CompressionFormat**](.md)| FileResponse compression format. None or Zip. | [optional] [default to None]
+ **compression_format** | [**CompressionFormat**](.md)| FileResponse compression format. None or Zip. | [optional] [default to &#39;None&#39;]
  **file_name** | **str**| Name of your file including extension. | [optional] 
 
 ### Return type
@@ -617,8 +617,8 @@ with ElasticEmail.ApiClient(configuration) as api_client:
     api_instance = ElasticEmail.ContactsApi(api_client)
     list_name = 'list_name_example' # str | Name of an existing list to add these contacts to (optional)
     encoding_name = 'encoding_name_example' # str | In what encoding the file is uploaded (optional)
-    file_url = 'file_url_example' # str | Optional url of csv to import (optional)
-    file = None # bytearray |  (optional)
+    file_url = 'file_url_example' # str | Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one. (optional)
+    file = None # bytes |  (optional)
 
     try:
         # Upload Contacts
@@ -636,8 +636,8 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **list_name** | **str**| Name of an existing list to add these contacts to | [optional] 
  **encoding_name** | **str**| In what encoding the file is uploaded | [optional] 
- **file_url** | **str**| Optional url of csv to import | [optional] 
- **file** | **bytearray**|  | [optional] 
+ **file_url** | **str**| Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one. | [optional] 
+ **file** | **bytes**|  | [optional] 
 
 ### Return type
 

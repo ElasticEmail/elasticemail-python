@@ -26,6 +26,7 @@ from ElasticEmail.models.template_scope import TemplateScope
 from ElasticEmail.models.template_type import TemplateType
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class Template(BaseModel):
     """
@@ -34,13 +35,14 @@ class Template(BaseModel):
     template_type: Optional[TemplateType] = Field(default=TemplateType.RAWHTML, alias="TemplateType")
     name: Optional[StrictStr] = Field(default=None, description="Template name", alias="Name")
     date_added: Optional[datetime] = Field(default=None, description="Date of creation in YYYY-MM-DDThh:ii:ss format", alias="DateAdded")
-    subject: Optional[StrictStr] = Field(default=None, description="Default subject of email.", alias="Subject")
+    subject: Optional[StrictStr] = Field(default=None, description="Default subject of email.", alias="Subject", json_schema_extra={"examples": ["Hello!"]})
     body: Optional[List[BodyPart]] = Field(default=None, description="Email content of this template", alias="Body")
     template_scope: Optional[TemplateScope] = Field(default=TemplateScope.PERSONAL, alias="TemplateScope")
     __properties: ClassVar[List[str]] = ["TemplateType", "Name", "DateAdded", "Subject", "Body", "TemplateScope"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -52,8 +54,7 @@ class Template(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -82,8 +83,7 @@ class Template(BaseModel):
         _items = []
         if self.body:
             for _item_body in self.body:
-                if _item_body:
-                    _items.append(_item_body.to_dict())
+                _items.append(_item_body.to_dict() if _item_body is not None else None)
             _dict['Body'] = _items
         return _dict
 

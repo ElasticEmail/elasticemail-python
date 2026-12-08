@@ -24,18 +24,20 @@ from typing import Any, ClassVar, Dict, List, Optional
 from ElasticEmail.models.consent_tracking import ConsentTracking
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class ConsentData(BaseModel):
     """
     ConsentData
     """ # noqa: E501
-    consent_ip: Optional[StrictStr] = Field(default=None, description="IP address of consent to send this contact(s) your email. If not provided your current public IP address is used for consent.", alias="ConsentIP")
+    consent_ip: Optional[StrictStr] = Field(default=None, description="IP address of consent to send this contact(s) your email. If not provided your current public IP address is used for consent.", alias="ConsentIP", json_schema_extra={"examples": ["192.168.0.1"]})
     consent_date: Optional[datetime] = Field(default=None, description="Date of consent to send this contact(s) your email. If not provided current date is used for consent.", alias="ConsentDate")
     consent_tracking: Optional[ConsentTracking] = Field(default=ConsentTracking.UNKNOWN, alias="ConsentTracking")
     __properties: ClassVar[List[str]] = ["ConsentIP", "ConsentDate", "ConsentTracking"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -47,8 +49,7 @@ class ConsentData(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

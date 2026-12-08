@@ -23,19 +23,21 @@ from typing import Any, ClassVar, Dict, List, Optional
 from ElasticEmail.models.subaccount_settings_info_payload import SubaccountSettingsInfoPayload
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class SubaccountPayload(BaseModel):
     """
     New SubAccount payload
     """ # noqa: E501
-    email: StrictStr = Field(description="Proper email address.", alias="Email")
-    password: StrictStr = Field(description="Current password.", alias="Password")
+    email: StrictStr = Field(description="Proper email address.", alias="Email", json_schema_extra={"examples": ["mail@example.com"]})
+    password: StrictStr = Field(description="Current password.", alias="Password", json_schema_extra={"examples": ["********"]})
     send_activation: Optional[StrictBool] = Field(default=None, description="True, if you want to send activation email to this Account to confirm the creation of a new SubAccount. Otherwise, false (SubAccount will immediately be Active).", alias="SendActivation")
     settings: Optional[SubaccountSettingsInfoPayload] = Field(default=None, alias="Settings")
     __properties: ClassVar[List[str]] = ["Email", "Password", "SendActivation", "Settings"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -47,8 +49,7 @@ class SubaccountPayload(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

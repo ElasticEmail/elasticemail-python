@@ -15,134 +15,285 @@
 """  # noqa: E501
 
 
-__version__ = "4.4.0"
+__version__ = "4.5.0"
+
+# Define package exports
+__all__ = [
+    "AccountApi",
+    "AccountsApi",
+    "CampaignsApi",
+    "ContactsApi",
+    "DomainsApi",
+    "EmailsApi",
+    "EventsApi",
+    "FilesApi",
+    "InboundRouteApi",
+    "ListsApi",
+    "SecurityApi",
+    "SegmentsApi",
+    "StatisticsApi",
+    "SubAccountsApi",
+    "SuppressionsApi",
+    "TemplatesApi",
+    "VerificationsApi",
+    "WebhookApi",
+    "ApiResponse",
+    "ApiClient",
+    "Configuration",
+    "OpenApiException",
+    "ApiTypeError",
+    "ApiValueError",
+    "ApiKeyError",
+    "ApiAttributeError",
+    "ApiException",
+    "AccessLevel",
+    "Account",
+    "AccountStatusEnum",
+    "AccountSummary",
+    "ApiKey",
+    "ApiKeyPayload",
+    "BillingDetails",
+    "BodyContentType",
+    "BodyPart",
+    "BrandingDetails",
+    "Campaign",
+    "CampaignOptions",
+    "CampaignRecipient",
+    "CampaignStatus",
+    "CampaignTemplate",
+    "CertificateValidationStatus",
+    "ChannelLogStatusSummary",
+    "CompressionFormat",
+    "ConsentData",
+    "ConsentTracking",
+    "Contact",
+    "ContactActivity",
+    "ContactPayload",
+    "ContactSource",
+    "ContactStatus",
+    "ContactUpdatePayload",
+    "ContactsList",
+    "DKIMRecord",
+    "DeliveryOptimizationType",
+    "DomainData",
+    "DomainDetail",
+    "DomainOwner",
+    "DomainPayload",
+    "DomainUpdatePayload",
+    "EmailContent",
+    "EmailData",
+    "EmailJobFailedStatus",
+    "EmailJobStatus",
+    "EmailMessageData",
+    "EmailPredictedValidationStatus",
+    "EmailRecipient",
+    "EmailSend",
+    "EmailStatus",
+    "EmailTransactionalMessageData",
+    "EmailValidationResult",
+    "EmailValidationStatus",
+    "EmailView",
+    "EmailsPayload",
+    "EncodingType",
+    "EventType",
+    "EventsOrderBy",
+    "ExportFileFormats",
+    "ExportLink",
+    "ExportStatus",
+    "FeatureDetails",
+    "FileInfo",
+    "FilePayload",
+    "FileUploadResult",
+    "IdentityDetails",
+    "InboundPayload",
+    "InboundRoute",
+    "InboundRouteActionType",
+    "InboundRouteFilterType",
+    "ListPayload",
+    "ListUpdatePayload",
+    "LogJobStatus",
+    "LogStatusSummary",
+    "MergeEmailPayload",
+    "MessageAttachment",
+    "MessageCategory",
+    "MessageCategoryEnum",
+    "NewApiKey",
+    "NewSmtpCredentials",
+    "Options",
+    "ProfileDetails",
+    "RecipientEvent",
+    "Segment",
+    "SegmentPayload",
+    "SendingDetails",
+    "SmtpCredentials",
+    "SmtpCredentialsPayload",
+    "SortOrderItem",
+    "SplitOptimizationType",
+    "SplitOptions",
+    "SubAccountInfo",
+    "SubaccountEmailCreditsPayload",
+    "SubaccountEmailSettings",
+    "SubaccountEmailSettingsPayload",
+    "SubaccountPayload",
+    "SubaccountSettingsInfo",
+    "SubaccountSettingsInfoPayload",
+    "Suppression",
+    "Template",
+    "TemplatePayload",
+    "TemplateScope",
+    "TemplateType",
+    "TrackingType",
+    "TrackingValidationStatus",
+    "TransactionalRecipient",
+    "UsageDetails",
+    "Utm",
+    "VerificationFileResult",
+    "VerificationFileResultDetails",
+    "VerificationStatus",
+    "Webhook",
+    "WebhookCreatePayload",
+    "WebhookDeliveryMethod",
+    "WebhookUpdatePayload",
+]
 
 # import apis into sdk package
-from ElasticEmail.api.campaigns_api import CampaignsApi
-from ElasticEmail.api.contacts_api import ContactsApi
-from ElasticEmail.api.domains_api import DomainsApi
-from ElasticEmail.api.emails_api import EmailsApi
-from ElasticEmail.api.events_api import EventsApi
-from ElasticEmail.api.files_api import FilesApi
-from ElasticEmail.api.inbound_route_api import InboundRouteApi
-from ElasticEmail.api.lists_api import ListsApi
-from ElasticEmail.api.security_api import SecurityApi
-from ElasticEmail.api.segments_api import SegmentsApi
-from ElasticEmail.api.statistics_api import StatisticsApi
-from ElasticEmail.api.sub_accounts_api import SubAccountsApi
-from ElasticEmail.api.suppressions_api import SuppressionsApi
-from ElasticEmail.api.templates_api import TemplatesApi
-from ElasticEmail.api.verifications_api import VerificationsApi
-from ElasticEmail.api.webhook_api import WebhookApi
+from ElasticEmail.api.account_api import AccountApi as AccountApi
+from ElasticEmail.api.accounts_api import AccountsApi as AccountsApi
+from ElasticEmail.api.campaigns_api import CampaignsApi as CampaignsApi
+from ElasticEmail.api.contacts_api import ContactsApi as ContactsApi
+from ElasticEmail.api.domains_api import DomainsApi as DomainsApi
+from ElasticEmail.api.emails_api import EmailsApi as EmailsApi
+from ElasticEmail.api.events_api import EventsApi as EventsApi
+from ElasticEmail.api.files_api import FilesApi as FilesApi
+from ElasticEmail.api.inbound_route_api import InboundRouteApi as InboundRouteApi
+from ElasticEmail.api.lists_api import ListsApi as ListsApi
+from ElasticEmail.api.security_api import SecurityApi as SecurityApi
+from ElasticEmail.api.segments_api import SegmentsApi as SegmentsApi
+from ElasticEmail.api.statistics_api import StatisticsApi as StatisticsApi
+from ElasticEmail.api.sub_accounts_api import SubAccountsApi as SubAccountsApi
+from ElasticEmail.api.suppressions_api import SuppressionsApi as SuppressionsApi
+from ElasticEmail.api.templates_api import TemplatesApi as TemplatesApi
+from ElasticEmail.api.verifications_api import VerificationsApi as VerificationsApi
+from ElasticEmail.api.webhook_api import WebhookApi as WebhookApi
 
 # import ApiClient
-from ElasticEmail.api_response import ApiResponse
-from ElasticEmail.api_client import ApiClient
-from ElasticEmail.configuration import Configuration
-from ElasticEmail.exceptions import OpenApiException
-from ElasticEmail.exceptions import ApiTypeError
-from ElasticEmail.exceptions import ApiValueError
-from ElasticEmail.exceptions import ApiKeyError
-from ElasticEmail.exceptions import ApiAttributeError
-from ElasticEmail.exceptions import ApiException
+from ElasticEmail.api_response import ApiResponse as ApiResponse
+from ElasticEmail.api_client import ApiClient as ApiClient
+from ElasticEmail.configuration import Configuration as Configuration
+from ElasticEmail.exceptions import OpenApiException as OpenApiException
+from ElasticEmail.exceptions import ApiTypeError as ApiTypeError
+from ElasticEmail.exceptions import ApiValueError as ApiValueError
+from ElasticEmail.exceptions import ApiKeyError as ApiKeyError
+from ElasticEmail.exceptions import ApiAttributeError as ApiAttributeError
+from ElasticEmail.exceptions import ApiException as ApiException
 
 # import models into sdk package
-from ElasticEmail.models.access_level import AccessLevel
-from ElasticEmail.models.account_status_enum import AccountStatusEnum
-from ElasticEmail.models.api_key import ApiKey
-from ElasticEmail.models.api_key_payload import ApiKeyPayload
-from ElasticEmail.models.body_content_type import BodyContentType
-from ElasticEmail.models.body_part import BodyPart
-from ElasticEmail.models.campaign import Campaign
-from ElasticEmail.models.campaign_options import CampaignOptions
-from ElasticEmail.models.campaign_recipient import CampaignRecipient
-from ElasticEmail.models.campaign_status import CampaignStatus
-from ElasticEmail.models.campaign_template import CampaignTemplate
-from ElasticEmail.models.certificate_validation_status import CertificateValidationStatus
-from ElasticEmail.models.channel_log_status_summary import ChannelLogStatusSummary
-from ElasticEmail.models.compression_format import CompressionFormat
-from ElasticEmail.models.consent_data import ConsentData
-from ElasticEmail.models.consent_tracking import ConsentTracking
-from ElasticEmail.models.contact import Contact
-from ElasticEmail.models.contact_activity import ContactActivity
-from ElasticEmail.models.contact_payload import ContactPayload
-from ElasticEmail.models.contact_source import ContactSource
-from ElasticEmail.models.contact_status import ContactStatus
-from ElasticEmail.models.contact_update_payload import ContactUpdatePayload
-from ElasticEmail.models.contacts_list import ContactsList
-from ElasticEmail.models.dkim_record import DKIMRecord
-from ElasticEmail.models.delivery_optimization_type import DeliveryOptimizationType
-from ElasticEmail.models.domain_data import DomainData
-from ElasticEmail.models.domain_detail import DomainDetail
-from ElasticEmail.models.domain_owner import DomainOwner
-from ElasticEmail.models.domain_payload import DomainPayload
-from ElasticEmail.models.domain_update_payload import DomainUpdatePayload
-from ElasticEmail.models.email_content import EmailContent
-from ElasticEmail.models.email_data import EmailData
-from ElasticEmail.models.email_job_failed_status import EmailJobFailedStatus
-from ElasticEmail.models.email_job_status import EmailJobStatus
-from ElasticEmail.models.email_message_data import EmailMessageData
-from ElasticEmail.models.email_predicted_validation_status import EmailPredictedValidationStatus
-from ElasticEmail.models.email_recipient import EmailRecipient
-from ElasticEmail.models.email_send import EmailSend
-from ElasticEmail.models.email_status import EmailStatus
-from ElasticEmail.models.email_transactional_message_data import EmailTransactionalMessageData
-from ElasticEmail.models.email_validation_result import EmailValidationResult
-from ElasticEmail.models.email_validation_status import EmailValidationStatus
-from ElasticEmail.models.email_view import EmailView
-from ElasticEmail.models.emails_payload import EmailsPayload
-from ElasticEmail.models.encoding_type import EncodingType
-from ElasticEmail.models.event_type import EventType
-from ElasticEmail.models.events_order_by import EventsOrderBy
-from ElasticEmail.models.export_file_formats import ExportFileFormats
-from ElasticEmail.models.export_link import ExportLink
-from ElasticEmail.models.export_status import ExportStatus
-from ElasticEmail.models.file_info import FileInfo
-from ElasticEmail.models.file_payload import FilePayload
-from ElasticEmail.models.file_upload_result import FileUploadResult
-from ElasticEmail.models.inbound_payload import InboundPayload
-from ElasticEmail.models.inbound_route import InboundRoute
-from ElasticEmail.models.inbound_route_action_type import InboundRouteActionType
-from ElasticEmail.models.inbound_route_filter_type import InboundRouteFilterType
-from ElasticEmail.models.list_payload import ListPayload
-from ElasticEmail.models.list_update_payload import ListUpdatePayload
-from ElasticEmail.models.log_job_status import LogJobStatus
-from ElasticEmail.models.log_status_summary import LogStatusSummary
-from ElasticEmail.models.merge_email_payload import MergeEmailPayload
-from ElasticEmail.models.message_attachment import MessageAttachment
-from ElasticEmail.models.message_category import MessageCategory
-from ElasticEmail.models.message_category_enum import MessageCategoryEnum
-from ElasticEmail.models.new_api_key import NewApiKey
-from ElasticEmail.models.new_smtp_credentials import NewSmtpCredentials
-from ElasticEmail.models.options import Options
-from ElasticEmail.models.recipient_event import RecipientEvent
-from ElasticEmail.models.segment import Segment
-from ElasticEmail.models.segment_payload import SegmentPayload
-from ElasticEmail.models.smtp_credentials import SmtpCredentials
-from ElasticEmail.models.smtp_credentials_payload import SmtpCredentialsPayload
-from ElasticEmail.models.sort_order_item import SortOrderItem
-from ElasticEmail.models.split_optimization_type import SplitOptimizationType
-from ElasticEmail.models.split_options import SplitOptions
-from ElasticEmail.models.sub_account_info import SubAccountInfo
-from ElasticEmail.models.subaccount_email_credits_payload import SubaccountEmailCreditsPayload
-from ElasticEmail.models.subaccount_email_settings import SubaccountEmailSettings
-from ElasticEmail.models.subaccount_email_settings_payload import SubaccountEmailSettingsPayload
-from ElasticEmail.models.subaccount_payload import SubaccountPayload
-from ElasticEmail.models.subaccount_settings_info import SubaccountSettingsInfo
-from ElasticEmail.models.subaccount_settings_info_payload import SubaccountSettingsInfoPayload
-from ElasticEmail.models.suppression import Suppression
-from ElasticEmail.models.template import Template
-from ElasticEmail.models.template_payload import TemplatePayload
-from ElasticEmail.models.template_scope import TemplateScope
-from ElasticEmail.models.template_type import TemplateType
-from ElasticEmail.models.tracking_type import TrackingType
-from ElasticEmail.models.tracking_validation_status import TrackingValidationStatus
-from ElasticEmail.models.transactional_recipient import TransactionalRecipient
-from ElasticEmail.models.utm import Utm
-from ElasticEmail.models.verification_file_result import VerificationFileResult
-from ElasticEmail.models.verification_file_result_details import VerificationFileResultDetails
-from ElasticEmail.models.verification_status import VerificationStatus
-from ElasticEmail.models.webhook import Webhook
-from ElasticEmail.models.webhook_create_payload import WebhookCreatePayload
-from ElasticEmail.models.webhook_delivery_method import WebhookDeliveryMethod
-from ElasticEmail.models.webhook_update_payload import WebhookUpdatePayload
+from ElasticEmail.models.access_level import AccessLevel as AccessLevel
+from ElasticEmail.models.account import Account as Account
+from ElasticEmail.models.account_status_enum import AccountStatusEnum as AccountStatusEnum
+from ElasticEmail.models.account_summary import AccountSummary as AccountSummary
+from ElasticEmail.models.api_key import ApiKey as ApiKey
+from ElasticEmail.models.api_key_payload import ApiKeyPayload as ApiKeyPayload
+from ElasticEmail.models.billing_details import BillingDetails as BillingDetails
+from ElasticEmail.models.body_content_type import BodyContentType as BodyContentType
+from ElasticEmail.models.body_part import BodyPart as BodyPart
+from ElasticEmail.models.branding_details import BrandingDetails as BrandingDetails
+from ElasticEmail.models.campaign import Campaign as Campaign
+from ElasticEmail.models.campaign_options import CampaignOptions as CampaignOptions
+from ElasticEmail.models.campaign_recipient import CampaignRecipient as CampaignRecipient
+from ElasticEmail.models.campaign_status import CampaignStatus as CampaignStatus
+from ElasticEmail.models.campaign_template import CampaignTemplate as CampaignTemplate
+from ElasticEmail.models.certificate_validation_status import CertificateValidationStatus as CertificateValidationStatus
+from ElasticEmail.models.channel_log_status_summary import ChannelLogStatusSummary as ChannelLogStatusSummary
+from ElasticEmail.models.compression_format import CompressionFormat as CompressionFormat
+from ElasticEmail.models.consent_data import ConsentData as ConsentData
+from ElasticEmail.models.consent_tracking import ConsentTracking as ConsentTracking
+from ElasticEmail.models.contact import Contact as Contact
+from ElasticEmail.models.contact_activity import ContactActivity as ContactActivity
+from ElasticEmail.models.contact_payload import ContactPayload as ContactPayload
+from ElasticEmail.models.contact_source import ContactSource as ContactSource
+from ElasticEmail.models.contact_status import ContactStatus as ContactStatus
+from ElasticEmail.models.contact_update_payload import ContactUpdatePayload as ContactUpdatePayload
+from ElasticEmail.models.contacts_list import ContactsList as ContactsList
+from ElasticEmail.models.dkim_record import DKIMRecord as DKIMRecord
+from ElasticEmail.models.delivery_optimization_type import DeliveryOptimizationType as DeliveryOptimizationType
+from ElasticEmail.models.domain_data import DomainData as DomainData
+from ElasticEmail.models.domain_detail import DomainDetail as DomainDetail
+from ElasticEmail.models.domain_owner import DomainOwner as DomainOwner
+from ElasticEmail.models.domain_payload import DomainPayload as DomainPayload
+from ElasticEmail.models.domain_update_payload import DomainUpdatePayload as DomainUpdatePayload
+from ElasticEmail.models.email_content import EmailContent as EmailContent
+from ElasticEmail.models.email_data import EmailData as EmailData
+from ElasticEmail.models.email_job_failed_status import EmailJobFailedStatus as EmailJobFailedStatus
+from ElasticEmail.models.email_job_status import EmailJobStatus as EmailJobStatus
+from ElasticEmail.models.email_message_data import EmailMessageData as EmailMessageData
+from ElasticEmail.models.email_predicted_validation_status import EmailPredictedValidationStatus as EmailPredictedValidationStatus
+from ElasticEmail.models.email_recipient import EmailRecipient as EmailRecipient
+from ElasticEmail.models.email_send import EmailSend as EmailSend
+from ElasticEmail.models.email_status import EmailStatus as EmailStatus
+from ElasticEmail.models.email_transactional_message_data import EmailTransactionalMessageData as EmailTransactionalMessageData
+from ElasticEmail.models.email_validation_result import EmailValidationResult as EmailValidationResult
+from ElasticEmail.models.email_validation_status import EmailValidationStatus as EmailValidationStatus
+from ElasticEmail.models.email_view import EmailView as EmailView
+from ElasticEmail.models.emails_payload import EmailsPayload as EmailsPayload
+from ElasticEmail.models.encoding_type import EncodingType as EncodingType
+from ElasticEmail.models.event_type import EventType as EventType
+from ElasticEmail.models.events_order_by import EventsOrderBy as EventsOrderBy
+from ElasticEmail.models.export_file_formats import ExportFileFormats as ExportFileFormats
+from ElasticEmail.models.export_link import ExportLink as ExportLink
+from ElasticEmail.models.export_status import ExportStatus as ExportStatus
+from ElasticEmail.models.feature_details import FeatureDetails as FeatureDetails
+from ElasticEmail.models.file_info import FileInfo as FileInfo
+from ElasticEmail.models.file_payload import FilePayload as FilePayload
+from ElasticEmail.models.file_upload_result import FileUploadResult as FileUploadResult
+from ElasticEmail.models.identity_details import IdentityDetails as IdentityDetails
+from ElasticEmail.models.inbound_payload import InboundPayload as InboundPayload
+from ElasticEmail.models.inbound_route import InboundRoute as InboundRoute
+from ElasticEmail.models.inbound_route_action_type import InboundRouteActionType as InboundRouteActionType
+from ElasticEmail.models.inbound_route_filter_type import InboundRouteFilterType as InboundRouteFilterType
+from ElasticEmail.models.list_payload import ListPayload as ListPayload
+from ElasticEmail.models.list_update_payload import ListUpdatePayload as ListUpdatePayload
+from ElasticEmail.models.log_job_status import LogJobStatus as LogJobStatus
+from ElasticEmail.models.log_status_summary import LogStatusSummary as LogStatusSummary
+from ElasticEmail.models.merge_email_payload import MergeEmailPayload as MergeEmailPayload
+from ElasticEmail.models.message_attachment import MessageAttachment as MessageAttachment
+from ElasticEmail.models.message_category import MessageCategory as MessageCategory
+from ElasticEmail.models.message_category_enum import MessageCategoryEnum as MessageCategoryEnum
+from ElasticEmail.models.new_api_key import NewApiKey as NewApiKey
+from ElasticEmail.models.new_smtp_credentials import NewSmtpCredentials as NewSmtpCredentials
+from ElasticEmail.models.options import Options as Options
+from ElasticEmail.models.profile_details import ProfileDetails as ProfileDetails
+from ElasticEmail.models.recipient_event import RecipientEvent as RecipientEvent
+from ElasticEmail.models.segment import Segment as Segment
+from ElasticEmail.models.segment_payload import SegmentPayload as SegmentPayload
+from ElasticEmail.models.sending_details import SendingDetails as SendingDetails
+from ElasticEmail.models.smtp_credentials import SmtpCredentials as SmtpCredentials
+from ElasticEmail.models.smtp_credentials_payload import SmtpCredentialsPayload as SmtpCredentialsPayload
+from ElasticEmail.models.sort_order_item import SortOrderItem as SortOrderItem
+from ElasticEmail.models.split_optimization_type import SplitOptimizationType as SplitOptimizationType
+from ElasticEmail.models.split_options import SplitOptions as SplitOptions
+from ElasticEmail.models.sub_account_info import SubAccountInfo as SubAccountInfo
+from ElasticEmail.models.subaccount_email_credits_payload import SubaccountEmailCreditsPayload as SubaccountEmailCreditsPayload
+from ElasticEmail.models.subaccount_email_settings import SubaccountEmailSettings as SubaccountEmailSettings
+from ElasticEmail.models.subaccount_email_settings_payload import SubaccountEmailSettingsPayload as SubaccountEmailSettingsPayload
+from ElasticEmail.models.subaccount_payload import SubaccountPayload as SubaccountPayload
+from ElasticEmail.models.subaccount_settings_info import SubaccountSettingsInfo as SubaccountSettingsInfo
+from ElasticEmail.models.subaccount_settings_info_payload import SubaccountSettingsInfoPayload as SubaccountSettingsInfoPayload
+from ElasticEmail.models.suppression import Suppression as Suppression
+from ElasticEmail.models.template import Template as Template
+from ElasticEmail.models.template_payload import TemplatePayload as TemplatePayload
+from ElasticEmail.models.template_scope import TemplateScope as TemplateScope
+from ElasticEmail.models.template_type import TemplateType as TemplateType
+from ElasticEmail.models.tracking_type import TrackingType as TrackingType
+from ElasticEmail.models.tracking_validation_status import TrackingValidationStatus as TrackingValidationStatus
+from ElasticEmail.models.transactional_recipient import TransactionalRecipient as TransactionalRecipient
+from ElasticEmail.models.usage_details import UsageDetails as UsageDetails
+from ElasticEmail.models.utm import Utm as Utm
+from ElasticEmail.models.verification_file_result import VerificationFileResult as VerificationFileResult
+from ElasticEmail.models.verification_file_result_details import VerificationFileResultDetails as VerificationFileResultDetails
+from ElasticEmail.models.verification_status import VerificationStatus as VerificationStatus
+from ElasticEmail.models.webhook import Webhook as Webhook
+from ElasticEmail.models.webhook_create_payload import WebhookCreatePayload as WebhookCreatePayload
+from ElasticEmail.models.webhook_delivery_method import WebhookDeliveryMethod as WebhookDeliveryMethod
+from ElasticEmail.models.webhook_update_payload import WebhookUpdatePayload as WebhookUpdatePayload
+

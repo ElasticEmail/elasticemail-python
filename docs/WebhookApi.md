@@ -254,7 +254,8 @@ Name | Type | Description  | Notes
 
 Rotate Webhook Secret
 
-Replace the signing secret of a webhook created with signing. The old secret stops being used at once - there is no grace period.             The new secret is returned only in this response. Notifications your endpoint rejects while it still has the old secret are retried and signed with the new one. Required Access Level: ModifyWebNotifications
+Replace the signing secret of a webhook created with signing. The old secret stops being used at once - there is no grace period.
+            The new secret is returned only in this response. Notifications your endpoint rejects while it still has the old secret are retried and signed with the new one. Required Access Level: ModifyWebNotifications
 
 ### Example
 

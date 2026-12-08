@@ -28,19 +28,20 @@ from ElasticEmail.models.tracking_type import TrackingType
 from ElasticEmail.models.tracking_validation_status import TrackingValidationStatus
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class DomainDetail(BaseModel):
     """
     Domain data, with information about domain records.
     """ # noqa: E501
-    domain: Optional[StrictStr] = Field(default=None, description="Name of selected domain.", alias="Domain")
+    domain: Optional[StrictStr] = Field(default=None, description="Name of selected domain.", alias="Domain", json_schema_extra={"examples": ["example.com"]})
     default_domain: Optional[StrictBool] = Field(default=None, description="True, if domain is used as default. Otherwise, false,", alias="DefaultDomain")
-    spf: Optional[StrictBool] = Field(default=None, description="True, if SPF record is verified", alias="Spf")
-    dkim: Optional[StrictBool] = Field(default=None, description="True, if DKIM record is verified", alias="Dkim")
-    mx: Optional[StrictBool] = Field(default=None, description="True, if MX record is verified", alias="MX")
+    spf: Optional[StrictBool] = Field(default=None, description="True, if SPF record is verified", alias="Spf", json_schema_extra={"examples": [True]})
+    dkim: Optional[StrictBool] = Field(default=None, description="True, if DKIM record is verified", alias="Dkim", json_schema_extra={"examples": [True]})
+    mx: Optional[StrictBool] = Field(default=None, description="True, if MX record is verified", alias="MX", json_schema_extra={"examples": [True]})
     dmarc: Optional[StrictBool] = Field(default=None, alias="DMARC")
-    is_rewrite_domain_valid: Optional[StrictBool] = Field(default=None, description="True, if tracking CNAME record is verified", alias="IsRewriteDomainValid")
-    verify: Optional[StrictBool] = Field(default=None, description="True, if DKIM, SPF, or tracking are still to be verified", alias="Verify")
+    is_rewrite_domain_valid: Optional[StrictBool] = Field(default=None, description="True, if tracking CNAME record is verified", alias="IsRewriteDomainValid", json_schema_extra={"examples": [True]})
+    verify: Optional[StrictBool] = Field(default=None, description="True, if DKIM, SPF, or tracking are still to be verified", alias="Verify", json_schema_extra={"examples": [True]})
     type: Optional[TrackingType] = Field(default=TrackingType.NONE, alias="Type")
     tracking_status: Optional[TrackingValidationStatus] = Field(default=TrackingValidationStatus.VALIDATED, alias="TrackingStatus")
     certificate_status: Optional[CertificateValidationStatus] = Field(default=CertificateValidationStatus.ERROROCCURED, alias="CertificateStatus")
@@ -57,7 +58,8 @@ class DomainDetail(BaseModel):
     __properties: ClassVar[List[str]] = ["Domain", "DefaultDomain", "Spf", "Dkim", "MX", "DMARC", "IsRewriteDomainValid", "Verify", "Type", "TrackingStatus", "CertificateStatus", "CertificateExpiryDate", "CertificateValidationError", "TrackingTypeUserRequest", "VERP", "CustomBouncesDomain", "IsCustomBouncesDomainDefault", "WasEverVerified", "IsMarkedForDeletion", "Ownership", "DKIMRecord"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -69,8 +71,7 @@ class DomainDetail(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

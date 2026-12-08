@@ -23,19 +23,21 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class Suppression(BaseModel):
     """
     Suppression - Email returning Hard Bounces
     """ # noqa: E501
-    email: Optional[StrictStr] = Field(default=None, description="Proper email address.", alias="Email")
-    friendly_error_message: Optional[StrictStr] = Field(default=None, description="RFC error message", alias="FriendlyErrorMessage")
+    email: Optional[StrictStr] = Field(default=None, description="Proper email address.", alias="Email", json_schema_extra={"examples": ["mail@example.com"]})
+    friendly_error_message: Optional[StrictStr] = Field(default=None, description="RFC error message", alias="FriendlyErrorMessage", json_schema_extra={"examples": ["Mailbox not found"]})
     error_code: Optional[StrictInt] = Field(default=None, description="SMTP Error code", alias="ErrorCode")
     date_updated: Optional[datetime] = Field(default=None, description="Last change date", alias="DateUpdated")
     __properties: ClassVar[List[str]] = ["Email", "FriendlyErrorMessage", "ErrorCode", "DateUpdated"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -47,8 +49,7 @@ class Suppression(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

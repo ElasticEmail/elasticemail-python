@@ -25,24 +25,26 @@ from ElasticEmail.models.account_status_enum import AccountStatusEnum
 from ElasticEmail.models.subaccount_settings_info import SubaccountSettingsInfo
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class SubAccountInfo(BaseModel):
     """
     Detailed information about SubAccount.
     """ # noqa: E501
-    public_account_id: Optional[StrictStr] = Field(default=None, description="Public key for limited access to your Account such as contact/add so you can use it safely on public websites.", alias="PublicAccountID")
-    email: Optional[StrictStr] = Field(default=None, description="Proper email address.", alias="Email")
+    public_account_id: Optional[StrictStr] = Field(default=None, description="Public key for limited access to your Account such as contact/add so you can use it safely on public websites.", alias="PublicAccountID", json_schema_extra={"examples": ["EB3EBB7A-C20D-4D39-8F2F-5E6842F58E6F"]})
+    email: Optional[StrictStr] = Field(default=None, description="Proper email address.", alias="Email", json_schema_extra={"examples": ["mail@example.com"]})
     settings: Optional[SubaccountSettingsInfo] = Field(default=None, alias="Settings")
     last_activity: Optional[datetime] = Field(default=None, description="Date of last activity on Account", alias="LastActivity")
-    email_credits: Optional[StrictInt] = Field(default=None, description="Amount of email credits", alias="EmailCredits")
-    total_emails_sent: Optional[StrictInt] = Field(default=None, description="Amount of emails sent from this Account", alias="TotalEmailsSent")
-    reputation: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Numeric reputation", alias="Reputation")
+    email_credits: Optional[StrictInt] = Field(default=None, description="Amount of email credits", alias="EmailCredits", json_schema_extra={"examples": [1000]})
+    total_emails_sent: Optional[StrictInt] = Field(default=None, description="Amount of emails sent from this Account", alias="TotalEmailsSent", json_schema_extra={"examples": [1000]})
+    reputation: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Numeric reputation", alias="Reputation", json_schema_extra={"examples": [100]})
     status: Optional[AccountStatusEnum] = Field(default=AccountStatusEnum.DISABLED, alias="Status")
     contacts_count: Optional[StrictInt] = Field(default=None, description="How many contacts this SubAccount has stored", alias="ContactsCount")
     __properties: ClassVar[List[str]] = ["PublicAccountID", "Email", "Settings", "LastActivity", "EmailCredits", "TotalEmailsSent", "Reputation", "Status", "ContactsCount"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -54,8 +56,7 @@ class SubAccountInfo(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

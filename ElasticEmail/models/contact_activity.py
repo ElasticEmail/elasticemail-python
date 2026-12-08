@@ -23,15 +23,16 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class ContactActivity(BaseModel):
     """
     ContactActivity
     """ # noqa: E501
-    total_sent: Optional[StrictInt] = Field(default=None, description="Total emails sent.", alias="TotalSent")
-    total_opened: Optional[StrictInt] = Field(default=None, description="Total emails opened.", alias="TotalOpened")
-    total_clicked: Optional[StrictInt] = Field(default=None, description="Total emails clicked", alias="TotalClicked")
-    total_failed: Optional[StrictInt] = Field(default=None, description="Total emails failed.", alias="TotalFailed")
+    total_sent: Optional[StrictInt] = Field(default=None, description="Total emails sent.", alias="TotalSent", json_schema_extra={"examples": [1000]})
+    total_opened: Optional[StrictInt] = Field(default=None, description="Total emails opened.", alias="TotalOpened", json_schema_extra={"examples": [1000]})
+    total_clicked: Optional[StrictInt] = Field(default=None, description="Total emails clicked", alias="TotalClicked", json_schema_extra={"examples": [1000]})
+    total_failed: Optional[StrictInt] = Field(default=None, description="Total emails failed.", alias="TotalFailed", json_schema_extra={"examples": [1000]})
     last_sent: Optional[datetime] = Field(default=None, description="Last date when an email was sent to this contact", alias="LastSent")
     last_opened: Optional[datetime] = Field(default=None, description="Date this contact last opened an email", alias="LastOpened")
     last_clicked: Optional[datetime] = Field(default=None, description="Date this contact last clicked an email", alias="LastClicked")
@@ -42,7 +43,8 @@ class ContactActivity(BaseModel):
     __properties: ClassVar[List[str]] = ["TotalSent", "TotalOpened", "TotalClicked", "TotalFailed", "LastSent", "LastOpened", "LastClicked", "LastFailed", "LastIP", "ErrorCode", "FriendlyErrorMessage"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -54,8 +56,7 @@ class ContactActivity(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:

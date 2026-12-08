@@ -23,22 +23,24 @@ from typing import Any, ClassVar, Dict, List, Optional
 from ElasticEmail.models.utm import Utm
 from typing import Optional, Set
 from typing_extensions import Self
+from pydantic_core import to_jsonable_python
 
 class CampaignTemplate(BaseModel):
     """
     Content of a Campaign
     """ # noqa: E501
-    poolname: Optional[StrictStr] = Field(default=None, description="Name of your custom IP Pool to be used in the sending process", alias="Poolname")
-    var_from: StrictStr = Field(description="Your e-mail with an optional name (e.g.: John Doe <email@domain.com>)", alias="From")
-    reply_to: Optional[StrictStr] = Field(default=None, description="To what addresses should the recipients reply to (e.g. John Doe <email@domain.com>)", alias="ReplyTo")
-    subject: Optional[StrictStr] = Field(default=None, description="Default subject of email.", alias="Subject")
-    template_name: Optional[StrictStr] = Field(default=None, description="Name of template.", alias="TemplateName")
-    attach_files: Optional[List[StrictStr]] = Field(default=None, description="Names of previously uploaded files that should be sent as downloadable attachments", alias="AttachFiles")
+    poolname: Optional[StrictStr] = Field(default=None, description="Name of your custom IP Pool to be used in the sending process", alias="Poolname", json_schema_extra={"examples": ["My Custom Pool"]})
+    var_from: StrictStr = Field(description="Your e-mail with an optional name (e.g.: John Doe <email@domain.com>)", alias="From", json_schema_extra={"examples": ["John Doe <email@domain.com>"]})
+    reply_to: Optional[StrictStr] = Field(default=None, description="To what addresses should the recipients reply to (e.g. John Doe <email@domain.com>)", alias="ReplyTo", json_schema_extra={"examples": ["John Doe <email@domain.com>,John Doe2 <email2@domain.com>"]})
+    subject: Optional[StrictStr] = Field(default=None, description="Default subject of email.", alias="Subject", json_schema_extra={"examples": ["Hello!"]})
+    template_name: Optional[StrictStr] = Field(default=None, description="Name of template.", alias="TemplateName", json_schema_extra={"examples": ["Template01"]})
+    attach_files: Optional[List[StrictStr]] = Field(default=None, description="Names of previously uploaded files that should be sent as downloadable attachments", alias="AttachFiles", json_schema_extra={"examples": [["preuploaded.jpg"]]})
     utm: Optional[Utm] = Field(default=None, alias="Utm")
     __properties: ClassVar[List[str]] = ["Poolname", "From", "ReplyTo", "Subject", "TemplateName", "AttachFiles", "Utm"]
 
     model_config = ConfigDict(
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -50,8 +52,7 @@ class CampaignTemplate(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return json.dumps(to_jsonable_python(self.to_dict()))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
