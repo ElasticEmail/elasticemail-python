@@ -35,7 +35,6 @@ from ElasticEmail.models.body_part import BodyPart
 from ElasticEmail.models.body_content_type import BodyContentType
 from ElasticEmail.models.transactional_recipient import TransactionalRecipient
 from ElasticEmail.models.email_transactional_message_data import EmailTransactionalMessageData
-from pprint import pprint
 ```
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
@@ -104,14 +103,14 @@ Create an idempotency key for this send. If the request times out, retry it with
     idempotency_key = str(uuid.uuid4())
 ```
 
-Use try & except block to call `emails_transactional_post` method from the API to send an email, passing the idempotency key, and print the `TransactionID` next to the key: 
+Use try & except block to call `emails_transactional_post` method from the API to send an email, passing the idempotency key, and print the `TransactionID` and the key: 
 
 ```python
     try:
         # Send Transactional Email
         api_response = api_instance.emails_transactional_post(email_transactional_message_data, idempotency_key=idempotency_key)
-        pprint(api_response)
-        print(f"TransactionID: {api_response.transaction_id}, Idempotency-Key: {idempotency_key}")
+        print(f"Email sent. TransactionID: {api_response.transaction_id}")
+        print(f"Idempotency-Key: {idempotency_key}")
     except ElasticEmail.ApiException as e:
         print("Exception when calling EmailsApi->emails_transactional_post: %s\n" % e)
 ```
@@ -129,7 +128,6 @@ from ElasticEmail.models.body_part import BodyPart
 from ElasticEmail.models.body_content_type import BodyContentType
 from ElasticEmail.models.transactional_recipient import TransactionalRecipient
 from ElasticEmail.models.email_transactional_message_data import EmailTransactionalMessageData
-from pprint import pprint
 
 # Defining the host is optional and defaults to https://api.elasticemail.com/v4
 configuration = ElasticEmail.Configuration()
@@ -179,8 +177,8 @@ with ElasticEmail.ApiClient(configuration) as api_client:
     try:
         # Send Transactional Email
         api_response = api_instance.emails_transactional_post(email_transactional_message_data, idempotency_key=idempotency_key)
-        pprint(api_response)
-        print(f"TransactionID: {api_response.transaction_id}, Idempotency-Key: {idempotency_key}")
+        print(f"Email sent. TransactionID: {api_response.transaction_id}")
+        print(f"Idempotency-Key: {idempotency_key}")
     except ElasticEmail.ApiException as e:
         print("Exception when calling EmailsApi->emails_transactional_post: %s\n" % e)
 ```
