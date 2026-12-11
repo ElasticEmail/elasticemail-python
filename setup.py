@@ -21,7 +21,7 @@ from os import path
 # prerequisite: setuptools
 # http://pypi.python.org/pypi/setuptools
 NAME = "ElasticEmail"
-VERSION = "4.5.0"
+VERSION = "4.5.1"
 PYTHON_REQUIRES = ">= 3.11"
 REQUIRES = [
     "urllib3 >= 2.7.0, < 3.0.0",

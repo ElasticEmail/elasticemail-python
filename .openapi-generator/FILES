@@ -265,15 +265,4 @@ setup.cfg
 setup.py
 test-requirements.txt
 test/__init__.py
-test/test_account.py
-test/test_account_api.py
-test/test_account_summary.py
-test/test_accounts_api.py
-test/test_billing_details.py
-test/test_branding_details.py
-test/test_feature_details.py
-test/test_identity_details.py
-test/test_profile_details.py
-test/test_sending_details.py
-test/test_usage_details.py
 tox.ini
