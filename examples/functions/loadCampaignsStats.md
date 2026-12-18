@@ -31,7 +31,7 @@ from pprint import pprint
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
 
-Defining the host is optional and defaults to https://api.elasticemail.com/v4
+Defining the host is optional and defaults to https://api.elasticemail.com/v5
 
 ```python
 configuration = ElasticEmail.Configuration()
@@ -61,7 +61,7 @@ Eg. to return second page of elements paginated 20 elements per page specify pag
     api_response = api_instance.statistics_campaigns_get(limit=20, offset=20)
 ```
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/statisticsCampaignsByNameGet
+> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/statisticsCampaignsGet
 
 Let's fetch first 100 campaigns:
 
@@ -74,9 +74,9 @@ Use try & except block to call `statistics_campaigns_get` method from the API to
 ```python
     try:
         api_response = api_instance.statistics_campaigns_get(limit=100, offset=0)
-        pprint(api_response)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling StatisticsApi->statistics_campaigns_get: %s\n" % e)
+        print("Exception when calling StatisticsApi->statistics_campaigns_get: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 
@@ -88,7 +88,7 @@ import sys
 import ElasticEmail
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -107,9 +107,9 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
     try:
         api_response = api_instance.statistics_campaigns_get(limit=100, offset=0)
-        pprint(api_response)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling StatisticsApi->statistics_campaigns_get: %s\n" % e)
+        print("Exception when calling StatisticsApi->statistics_campaigns_get: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 ## Run the code

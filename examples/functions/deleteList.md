@@ -30,7 +30,7 @@ import ElasticEmail
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
 
-Defining the host is optional and defaults to https://api.elasticemail.com/v4
+Defining the host is optional and defaults to https://api.elasticemail.com/v5
 
 ```python
 configuration = ElasticEmail.Configuration()
@@ -53,21 +53,21 @@ Create an instance of ListsApi that will be used to delete list.
 
 The only thing needed is a list name.
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/listsByNameDelete
+> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/listsByListnameDelete
 
 
 ```python
     name = "Best contacts"
 ```
 
-Use try & except block to call `lists_by_name_delete` method from the API to delete a list: 
+Use try & except block to call `lists_by_listname_delete` method from the API to delete a list: 
 
 ```python
     try:
-        api_instance.lists_by_name_delete(name)
+        api_instance.lists_by_listname_delete(name)
         print("List deleted.")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ListsApi->lists_by_name_delete: %s\n" % e)
+        print("Exception when calling ListsApi->lists_by_listname_delete: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 
@@ -78,7 +78,7 @@ import os
 import sys
 import ElasticEmail
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -98,10 +98,10 @@ with ElasticEmail.ApiClient(configuration) as api_client:
     name = "Best contacts"  # str | Name of your list.
 
     try:
-        api_instance.lists_by_name_delete(name)
+        api_instance.lists_by_listname_delete(name)
         print("List deleted.")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ListsApi->lists_by_name_delete: %s\n" % e)
+        print("Exception when calling ListsApi->lists_by_listname_delete: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 ## Run the code

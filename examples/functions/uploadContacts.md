@@ -30,7 +30,7 @@ import ElasticEmail
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
 
-Defining the host is optional and defaults to https://api.elasticemail.com/v4
+Defining the host is optional and defaults to https://api.elasticemail.com/v5
 
 ```python
 configuration = ElasticEmail.Configuration()
@@ -54,7 +54,8 @@ Create an instance of ContactsApi that will be used to upload contacts.
 
 Create options
 - file encoding
-- optionaly a list name to which contacts should be added, otherwise contacts will be added to all contacts.
+- optionaly a list name to which contacts should be added, otherwise contacts will be added to no list.
+- the file name, sent in the `Content-Disposition` header
 
 ```python
                 list_name="example list",
@@ -84,11 +85,12 @@ Use try & except block to call `contacts_import_post` method from the API to upl
             api_instance.contacts_import_post(
                 list_name="example list",
                 encoding_name="utf-8",
-                file=contacts_file.read(),
+                body=contacts_file.read(),
+                content_disposition='attachment; filename="contacts.csv"',
             )
             print("Contacts uploaded.")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ContactsApi->contacts_import_post: %s\n" % e)
+        print("Exception when calling ContactsApi->contacts_import_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 
@@ -99,7 +101,7 @@ import os
 import sys
 import ElasticEmail
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -128,11 +130,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
             api_instance.contacts_import_post(
                 list_name="example list",
                 encoding_name="utf-8",
-                file=contacts_file.read(),
+                body=contacts_file.read(),
+                content_disposition='attachment; filename="contacts.csv"',
             )
             print("Contacts uploaded.")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ContactsApi->contacts_import_post: %s\n" % e)
+        print("Exception when calling ContactsApi->contacts_import_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 ## Run the code

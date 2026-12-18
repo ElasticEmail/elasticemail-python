@@ -28,16 +28,16 @@ Load libraries using below code:
 import os
 import sys
 import ElasticEmail
-from ElasticEmail.models.campaign import Campaign
-from ElasticEmail.models.campaign_recipient import CampaignRecipient
+from ElasticEmail.models.campaign_to_save import CampaignToSave
+from ElasticEmail.models.campaign_recipients import CampaignRecipients
 from ElasticEmail.models.campaign_status import CampaignStatus
-from ElasticEmail.models.campaign_template import CampaignTemplate
+from ElasticEmail.models.campaign_content import CampaignContent
 from pprint import pprint
 ```
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
 
-Defining the host is optional and defaults to https://api.elasticemail.com/v4
+Defining the host is optional and defaults to https://api.elasticemail.com/v5
 
 ```python
 configuration = ElasticEmail.Configuration()
@@ -60,46 +60,46 @@ Create an instance of CampaignsApi that will be used to update a campaign.
 ```
 
 Create an example campaign object:
-- Name: defines campaign name by which you can identify it later
+- Name: the campaign's current name (v5 does not rename a campaign, so leave it out or keep it the same)
 - Recipients: define your audience
 - Conent: define your message details
 - Status: define status in which campaign should be created
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/campaignsByNamePut
+> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/campaignsByCampaignnamePut
 
 Send will be triggered immediately or postponed, depending on given options. 
 Because we define `Status` as `Draft`, so in this case it will be postponed and campaign will be added to drafts.
 
 
 ```python
-    campaign = Campaign(
+    campaign = CampaignToSave(
         Content=[
-            CampaignTemplate(
+            CampaignContent(
                 From="test@email.test",
                 ReplyTo="test@email.test",
                 Subject="Hello",
                 TemplateName="hello_template",
             ),
         ],
-        Name="hello campaign update",
+        Name="hello campaign",  # v5 does not rename a campaign: leave Name out or keep the current name
         Status=CampaignStatus("Draft"),
-        Recipients=CampaignRecipient(
-            list_names=[
+        Recipients=CampaignRecipients(
+            ListNames=[
                 "my list name",
             ],
         ),
     )
 ```
 
-Use try & except block to call `campaigns_by_name_put` method from the API to update a campaign: 
+Use try & except block to call `campaigns_by_campaignname_put` method from the API to update a campaign: 
 
 ```python
     try:
-        # Add Campaign
-        api_response = api_instance.campaigns_by_name_put(name=name, campaign=campaign)
-        pprint(api_response)
+        # Update Campaign
+        api_response = api_instance.campaigns_by_campaignname_put(campaign_name=name, campaign_to_save=campaign)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling CampaignsApi->campaigns_by_name_put: %s\n" % e)
+        print("Exception when calling CampaignsApi->campaigns_by_campaignname_put: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 
@@ -109,13 +109,13 @@ Use try & except block to call `campaigns_by_name_put` method from the API to up
 import os
 import sys
 import ElasticEmail
-from ElasticEmail.models.campaign import Campaign
-from ElasticEmail.models.campaign_recipient import CampaignRecipient
+from ElasticEmail.models.campaign_to_save import CampaignToSave
+from ElasticEmail.models.campaign_recipients import CampaignRecipients
 from ElasticEmail.models.campaign_status import CampaignStatus
-from ElasticEmail.models.campaign_template import CampaignTemplate
+from ElasticEmail.models.campaign_content import CampaignContent
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -134,31 +134,31 @@ with ElasticEmail.ApiClient(configuration) as api_client:
     api_instance = ElasticEmail.CampaignsApi(api_client)
     name = "hello campaign"
 
-    campaign = Campaign(
+    campaign = CampaignToSave(
         Content=[
-            CampaignTemplate(
+            CampaignContent(
                 From="test@email.test",
                 ReplyTo="test@email.test",
                 Subject="Hello",
                 TemplateName="hello_template",
             ),
         ],
-        Name="hello campaign update",
+        Name="hello campaign",  # v5 does not rename a campaign: leave Name out or keep the current name
         Status=CampaignStatus("Draft"),
-        Recipients=CampaignRecipient(
-            list_names=[
+        Recipients=CampaignRecipients(
+            ListNames=[
                 "my list name",
             ],
         ),
-    ) # Campaign | JSON representation of a campaign
+    ) # CampaignToSave | JSON representation of a campaign
 
     # example passing only required values which don't have defaults set
     try:
-        # Add Campaign
-        api_response = api_instance.campaigns_by_name_put(name=name, campaign=campaign)
-        pprint(api_response)
+        # Update Campaign
+        api_response = api_instance.campaigns_by_campaignname_put(campaign_name=name, campaign_to_save=campaign)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling CampaignsApi->campaigns_by_name_put: %s\n" % e)
+        print("Exception when calling CampaignsApi->campaigns_by_campaignname_put: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 ## Run the code

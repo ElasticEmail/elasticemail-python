@@ -1,13 +1,13 @@
 import os
 import sys
 import ElasticEmail
-from ElasticEmail.models.campaign import Campaign
-from ElasticEmail.models.campaign_recipient import CampaignRecipient
+from ElasticEmail.models.campaign_to_save import CampaignToSave
+from ElasticEmail.models.campaign_recipients import CampaignRecipients
 from ElasticEmail.models.campaign_status import CampaignStatus
-from ElasticEmail.models.campaign_template import CampaignTemplate
+from ElasticEmail.models.campaign_content import CampaignContent
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -25,9 +25,9 @@ with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.CampaignsApi(api_client)
 
-    campaign = Campaign(
+    campaign = CampaignToSave(
         Content=[
-            CampaignTemplate(
+            CampaignContent(
                 From="example@email.test",
                 ReplyTo="example@email.test",
                 Subject="Hello",
@@ -36,17 +36,17 @@ with ElasticEmail.ApiClient(configuration) as api_client:
         ],
         Name="hello campaign",
         Status=CampaignStatus("Draft"),
-        Recipients=CampaignRecipient(
-            list_names=[
+        Recipients=CampaignRecipients(
+            ListNames=[
                 "my list name",
             ],
         ),
-    ) # Campaign | JSON representation of a campaign
+    ) # CampaignToSave | JSON representation of a campaign
 
     # example passing only required values which don't have defaults set
     try:
         # Add Campaign
-        api_response = api_instance.campaigns_post(campaign=campaign)
-        pprint(api_response)
+        api_response = api_instance.campaigns_post(campaign_to_save=campaign)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling CampaignsApi->campaigns_post: %s\n" % e)
+        print("Exception when calling CampaignsApi->campaigns_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))

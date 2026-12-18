@@ -1,18 +1,13 @@
 # NewApiKey
 
-Newly generated ApiKey with Token
+An API key just created, with its token. The token is in this response only and can never be read again.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**token** | **str** | Unique token to be used in the system | [optional] 
-**access_level** | [**List[AccessLevel]**](AccessLevel.md) | Access level or permission to be assigned to this ApiKey. | [optional] 
-**name** | **str** | Name of the ApiKey. | [optional] 
-**date_created** | **datetime** | Date this ApiKey was created. | [optional] 
-**last_use** | **datetime** | Date this ApiKey was last used. | [optional] 
-**expires** | **datetime** | Date this ApiKey expires. | [optional] 
-**restrict_access_to_ip_range** | **List[str]** | Which IPs can use this ApiKey | [optional] 
+**token** | **str** | The key&#39;s secret, sent in the X-Auth-Token header to authenticate. Returned only in this response and never again: store it now. If it is lost, delete the key and create a new one. | 
+**api_key** | [**ApiKeyDetails**](ApiKeyDetails.md) |  | 
 
 ## Example
 

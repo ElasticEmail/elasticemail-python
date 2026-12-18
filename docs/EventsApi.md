@@ -1,24 +1,25 @@
 # ElasticEmail.EventsApi
 
-All URIs are relative to *https://api.elasticemail.com/v4*
+All URIs are relative to *https://api.elasticemail.com/v5*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**events_by_transactionid_get**](EventsApi.md#events_by_transactionid_get) | **GET** /events/{transactionid} | Load Email Events
+[**events_by_transactionid_get**](EventsApi.md#events_by_transactionid_get) | **GET** /events/{transactionId} | List Transaction Events
 [**events_channels_by_name_export_post**](EventsApi.md#events_channels_by_name_export_post) | **POST** /events/channels/{name}/export | Export Channel Events
-[**events_channels_by_name_get**](EventsApi.md#events_channels_by_name_get) | **GET** /events/channels/{name} | Load Channel Events
-[**events_channels_export_by_id_status_get**](EventsApi.md#events_channels_export_by_id_status_get) | **GET** /events/channels/export/{id}/status | Check Channel Export Status
-[**events_export_by_id_status_get**](EventsApi.md#events_export_by_id_status_get) | **GET** /events/export/{id}/status | Check Export Status
+[**events_channels_by_name_get**](EventsApi.md#events_channels_by_name_get) | **GET** /events/channels/{name} | List Channel Events
+[**events_channels_export_by_id_status_get**](EventsApi.md#events_channels_export_by_id_status_get) | **GET** /events/channels/export/{id}/status | Get Channel Event Export Status
+[**events_export_by_id_status_get**](EventsApi.md#events_export_by_id_status_get) | **GET** /events/export/{id}/status | Get Event Export Status
 [**events_export_post**](EventsApi.md#events_export_post) | **POST** /events/export | Export Events
-[**events_get**](EventsApi.md#events_get) | **GET** /events | Load Events
+[**events_get**](EventsApi.md#events_get) | **GET** /events | List Events
+[**events_messages_by_msgid_get**](EventsApi.md#events_messages_by_msgid_get) | **GET** /events/messages/{msgid} | Load Message Event History
 
 
 # **events_by_transactionid_get**
-> List[RecipientEvent] events_by_transactionid_get(transactionid, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset)
+> EventDetailsListApi5Envelope events_by_transactionid_get(transaction_id, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Load Email Events
+List Transaction Events
 
-Returns a log of delivery events for the specific transaction ID. Required Access Level: ViewReports
+Returns a page of delivery and engagement events for one transaction. Follow the page.next operation when page.has_more is true. Required Access Level: ViewReports
 
 ### Example
 
@@ -26,15 +27,14 @@ Returns a log of delivery events for the specific transaction ID. Required Acces
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.events_order_by import EventsOrderBy
-from ElasticEmail.models.recipient_event import RecipientEvent
+from ElasticEmail.models.event_details_list_api5_envelope import EventDetailsListApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -52,16 +52,17 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.EventsApi(api_client)
-    transactionid = 'TransactionID' # str | ID number of transaction
-    var_from = '2013-10-20T19:20:30+01:00' # datetime | Starting date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    to = '2013-10-20T19:20:30+01:00' # datetime | Ending date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    order_by = 'DateDescending' # EventsOrderBy |  (optional) (default to 'DateDescending')
-    limit = 100 # int | Maximum number of returned items. (optional)
-    offset = 20 # int | How many items should be returned ahead. (optional)
+    transaction_id = 'transaction_id_example' # str | Transaction identifier returned when the email was sent.
+    var_from = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. (optional)
+    to = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. (optional)
+    order_by = ElasticEmail.EventOrderBy() # EventOrderBy | Ordering for event timestamps. (optional)
+    limit = 50 # int | How many events to return. (optional) (default to 50)
+    offset = 0 # int | How many matching events to skip. (optional) (default to 0)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Load Email Events
-        api_response = api_instance.events_by_transactionid_get(transactionid, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset)
+        # List Transaction Events
+        api_response = api_instance.events_by_transactionid_get(transaction_id, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of EventsApi->events_by_transactionid_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -75,16 +76,17 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **transactionid** | **str**| ID number of transaction | 
- **var_from** | **datetime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **to** | **datetime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **order_by** | [**EventsOrderBy**](.md)|  | [optional] [default to &#39;DateDescending&#39;]
- **limit** | **int**| Maximum number of returned items. | [optional] 
- **offset** | **int**| How many items should be returned ahead. | [optional] 
+ **transaction_id** | **str**| Transaction identifier returned when the email was sent. | 
+ **var_from** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] 
+ **to** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] 
+ **order_by** | [**EventOrderBy**](.md)| Ordering for event timestamps. | [optional] 
+ **limit** | **int**| How many events to return. | [optional] [default to 50]
+ **offset** | **int**| How many matching events to skip. | [optional] [default to 0]
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**List[RecipientEvent]**](RecipientEvent.md)
+[**EventDetailsListApi5Envelope**](EventDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -93,22 +95,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **events_channels_by_name_export_post**
-> ExportLink events_channels_by_name_export_post(name, event_types=event_types, var_from=var_from, to=to, file_format=file_format, compression_format=compression_format, file_name=file_name)
+> EventExportApi5Envelope events_channels_by_name_export_post(name, event_types=event_types, var_from=var_from, to=to, file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Export Channel Events
 
-Export delivery events log information to the specified file format. Required Access Level: Export
+Starts an asynchronous export of delivery and engagement events for one channel. Poll the returned status operation until the export is Ready. Required Access Level: Export
 
 ### Example
 
@@ -116,17 +119,15 @@ Export delivery events log information to the specified file format. Required Ac
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.compression_format import CompressionFormat
+from ElasticEmail.models.event_export_api5_envelope import EventExportApi5Envelope
 from ElasticEmail.models.event_type import EventType
-from ElasticEmail.models.export_file_formats import ExportFileFormats
-from ElasticEmail.models.export_link import ExportLink
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -144,17 +145,18 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.EventsApi(api_client)
-    name = 'Channel01' # str | Name of selected channel.
-    event_types = [ElasticEmail.EventType()] # List[EventType] | Types of Events to return (optional)
-    var_from = '2013-10-20T19:20:30+01:00' # datetime | Starting date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    to = '2013-10-20T19:20:30+01:00' # datetime | Ending date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    file_format = 'Csv' # ExportFileFormats | Format of the exported file (optional) (default to 'Csv')
-    compression_format = 'None' # CompressionFormat | FileResponse compression format. None or Zip. (optional) (default to 'None')
-    file_name = 'filename.txt' # str | Name of your file including extension. (optional)
+    name = 'name_example' # str | Name of the channel whose events are exported.
+    event_types = [ElasticEmail.EventType()] # List[EventType] | Event types to include. Omit to include every public event type. (optional)
+    var_from = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. (optional)
+    to = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. (optional)
+    file_format = ElasticEmail.EventExportFileFormat() # EventExportFileFormat | Format of the generated export file. (optional)
+    compression_format = ElasticEmail.EventExportCompressionFormat() # EventExportCompressionFormat | Compression applied to the generated export file. (optional)
+    file_name = 'file_name_example' # str | Optional name for the generated export file. (optional)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Export Channel Events
-        api_response = api_instance.events_channels_by_name_export_post(name, event_types=event_types, var_from=var_from, to=to, file_format=file_format, compression_format=compression_format, file_name=file_name)
+        api_response = api_instance.events_channels_by_name_export_post(name, event_types=event_types, var_from=var_from, to=to, file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of EventsApi->events_channels_by_name_export_post:\n")
         pprint(api_response)
     except Exception as e:
@@ -168,17 +170,18 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| Name of selected channel. | 
- **event_types** | [**List[EventType]**](EventType.md)| Types of Events to return | [optional] 
- **var_from** | **datetime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **to** | **datetime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **file_format** | [**ExportFileFormats**](.md)| Format of the exported file | [optional] [default to &#39;Csv&#39;]
- **compression_format** | [**CompressionFormat**](.md)| FileResponse compression format. None or Zip. | [optional] [default to &#39;None&#39;]
- **file_name** | **str**| Name of your file including extension. | [optional] 
+ **name** | **str**| Name of the channel whose events are exported. | 
+ **event_types** | [**List[EventType]**](EventType.md)| Event types to include. Omit to include every public event type. | [optional] 
+ **var_from** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] 
+ **to** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] 
+ **file_format** | [**EventExportFileFormat**](.md)| Format of the generated export file. | [optional] 
+ **compression_format** | [**EventExportCompressionFormat**](.md)| Compression applied to the generated export file. | [optional] 
+ **file_name** | **str**| Optional name for the generated export file. | [optional] 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**ExportLink**](ExportLink.md)
+[**EventExportApi5Envelope**](EventExportApi5Envelope.md)
 
 ### Authorization
 
@@ -187,22 +190,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**202** | Accepted |  -  |
+**202** | Accepted |  * Location -  <br>  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **events_channels_by_name_get**
-> List[RecipientEvent] events_channels_by_name_get(name, event_types=event_types, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset)
+> EventDetailsListApi5Envelope events_channels_by_name_get(name, event_types=event_types, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Load Channel Events
+List Channel Events
 
-Returns a log of delivery events filtered by specified parameters. Required Access Level: ViewReports
+Returns a page of delivery and engagement events for one channel. Follow the page.next operation when page.has_more is true. Required Access Level: ViewReports
 
 ### Example
 
@@ -210,16 +214,15 @@ Returns a log of delivery events filtered by specified parameters. Required Acce
 
 ```python
 import ElasticEmail
+from ElasticEmail.models.event_details_list_api5_envelope import EventDetailsListApi5Envelope
 from ElasticEmail.models.event_type import EventType
-from ElasticEmail.models.events_order_by import EventsOrderBy
-from ElasticEmail.models.recipient_event import RecipientEvent
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -237,17 +240,18 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.EventsApi(api_client)
-    name = 'Channel01' # str | Name of selected channel.
-    event_types = [ElasticEmail.EventType()] # List[EventType] | Types of Events to return (optional)
-    var_from = '2013-10-20T19:20:30+01:00' # datetime | Starting date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    to = '2013-10-20T19:20:30+01:00' # datetime | Ending date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    order_by = 'DateDescending' # EventsOrderBy |  (optional) (default to 'DateDescending')
-    limit = 56 # int | How many items to load. Maximum for this request is 1000 items (optional)
-    offset = 20 # int | How many items should be returned ahead. (optional)
+    name = 'name_example' # str | Name of the channel whose events are returned.
+    event_types = [ElasticEmail.EventType()] # List[EventType] | Event types to include. Omit to include every public event type. (optional)
+    var_from = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. (optional)
+    to = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. (optional)
+    order_by = ElasticEmail.EventOrderBy() # EventOrderBy | Ordering for event timestamps. (optional)
+    limit = 50 # int | How many events to return. (optional) (default to 50)
+    offset = 0 # int | How many matching events to skip. (optional) (default to 0)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Load Channel Events
-        api_response = api_instance.events_channels_by_name_get(name, event_types=event_types, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset)
+        # List Channel Events
+        api_response = api_instance.events_channels_by_name_get(name, event_types=event_types, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of EventsApi->events_channels_by_name_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -261,17 +265,18 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| Name of selected channel. | 
- **event_types** | [**List[EventType]**](EventType.md)| Types of Events to return | [optional] 
- **var_from** | **datetime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **to** | **datetime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **order_by** | [**EventsOrderBy**](.md)|  | [optional] [default to &#39;DateDescending&#39;]
- **limit** | **int**| How many items to load. Maximum for this request is 1000 items | [optional] 
- **offset** | **int**| How many items should be returned ahead. | [optional] 
+ **name** | **str**| Name of the channel whose events are returned. | 
+ **event_types** | [**List[EventType]**](EventType.md)| Event types to include. Omit to include every public event type. | [optional] 
+ **var_from** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] 
+ **to** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] 
+ **order_by** | [**EventOrderBy**](.md)| Ordering for event timestamps. | [optional] 
+ **limit** | **int**| How many events to return. | [optional] [default to 50]
+ **offset** | **int**| How many matching events to skip. | [optional] [default to 0]
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**List[RecipientEvent]**](RecipientEvent.md)
+[**EventDetailsListApi5Envelope**](EventDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -280,22 +285,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **events_channels_export_by_id_status_get**
-> ExportStatus events_channels_export_by_id_status_get(id)
+> EventExportStatusApi5Envelope events_channels_export_by_id_status_get(id, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Check Channel Export Status
+Get Channel Event Export Status
 
-Check the current status of the channel export. Required Access Level: Export
+Returns the current status of a channel event export. Required Access Level: Export
 
 ### Example
 
@@ -303,14 +309,14 @@ Check the current status of the channel export. Required Access Level: Export
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.export_status import ExportStatus
+from ElasticEmail.models.event_export_status_api5_envelope import EventExportStatusApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -328,11 +334,12 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.EventsApi(api_client)
-    id = 'E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F' # str | ID of the exported file
+    id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID | Export identifier returned when the export was started.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Check Channel Export Status
-        api_response = api_instance.events_channels_export_by_id_status_get(id)
+        # Get Channel Event Export Status
+        api_response = api_instance.events_channels_export_by_id_status_get(id, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of EventsApi->events_channels_export_by_id_status_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -346,11 +353,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **id** | **str**| ID of the exported file | 
+ **id** | **UUID**| Export identifier returned when the export was started. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**ExportStatus**](ExportStatus.md)
+[**EventExportStatusApi5Envelope**](EventExportStatusApi5Envelope.md)
 
 ### Authorization
 
@@ -359,22 +367,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **events_export_by_id_status_get**
-> ExportStatus events_export_by_id_status_get(id)
+> EventExportStatusApi5Envelope events_export_by_id_status_get(id, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Check Export Status
+Get Event Export Status
 
-Check the current status of the export. Required Access Level: Export
+Returns the current status of an account event export. Required Access Level: Export
 
 ### Example
 
@@ -382,14 +391,14 @@ Check the current status of the export. Required Access Level: Export
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.export_status import ExportStatus
+from ElasticEmail.models.event_export_status_api5_envelope import EventExportStatusApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -407,11 +416,12 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.EventsApi(api_client)
-    id = 'E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F' # str | ID of the exported file
+    id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID | Export identifier returned when the export was started.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Check Export Status
-        api_response = api_instance.events_export_by_id_status_get(id)
+        # Get Event Export Status
+        api_response = api_instance.events_export_by_id_status_get(id, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of EventsApi->events_export_by_id_status_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -425,11 +435,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **id** | **str**| ID of the exported file | 
+ **id** | **UUID**| Export identifier returned when the export was started. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**ExportStatus**](ExportStatus.md)
+[**EventExportStatusApi5Envelope**](EventExportStatusApi5Envelope.md)
 
 ### Authorization
 
@@ -438,22 +449,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **events_export_post**
-> ExportLink events_export_post(event_types=event_types, var_from=var_from, to=to, file_format=file_format, compression_format=compression_format, file_name=file_name)
+> EventExportApi5Envelope events_export_post(event_types=event_types, var_from=var_from, to=to, file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Export Events
 
-Export delivery events log information to the specified file format. Required Access Level: Export
+Starts an asynchronous export of account delivery and engagement events. Poll the returned status operation until the export is Ready. Required Access Level: Export
 
 ### Example
 
@@ -461,17 +473,15 @@ Export delivery events log information to the specified file format. Required Ac
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.compression_format import CompressionFormat
+from ElasticEmail.models.event_export_api5_envelope import EventExportApi5Envelope
 from ElasticEmail.models.event_type import EventType
-from ElasticEmail.models.export_file_formats import ExportFileFormats
-from ElasticEmail.models.export_link import ExportLink
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -489,16 +499,17 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.EventsApi(api_client)
-    event_types = [ElasticEmail.EventType()] # List[EventType] | Types of Events to return (optional)
-    var_from = '2013-10-20T19:20:30+01:00' # datetime | Starting date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    to = '2013-10-20T19:20:30+01:00' # datetime | Ending date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    file_format = 'Csv' # ExportFileFormats | Format of the exported file (optional) (default to 'Csv')
-    compression_format = 'None' # CompressionFormat | FileResponse compression format. None or Zip. (optional) (default to 'None')
-    file_name = 'filename.txt' # str | Name of your file including extension. (optional)
+    event_types = [ElasticEmail.EventType()] # List[EventType] | Event types to include. Omit to include every public event type. (optional)
+    var_from = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. (optional)
+    to = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. (optional)
+    file_format = ElasticEmail.EventExportFileFormat() # EventExportFileFormat | Format of the generated export file. (optional)
+    compression_format = ElasticEmail.EventExportCompressionFormat() # EventExportCompressionFormat | Compression applied to the generated export file. (optional)
+    file_name = 'file_name_example' # str | Optional name for the generated export file. (optional)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Export Events
-        api_response = api_instance.events_export_post(event_types=event_types, var_from=var_from, to=to, file_format=file_format, compression_format=compression_format, file_name=file_name)
+        api_response = api_instance.events_export_post(event_types=event_types, var_from=var_from, to=to, file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of EventsApi->events_export_post:\n")
         pprint(api_response)
     except Exception as e:
@@ -512,16 +523,17 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **event_types** | [**List[EventType]**](EventType.md)| Types of Events to return | [optional] 
- **var_from** | **datetime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **to** | **datetime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **file_format** | [**ExportFileFormats**](.md)| Format of the exported file | [optional] [default to &#39;Csv&#39;]
- **compression_format** | [**CompressionFormat**](.md)| FileResponse compression format. None or Zip. | [optional] [default to &#39;None&#39;]
- **file_name** | **str**| Name of your file including extension. | [optional] 
+ **event_types** | [**List[EventType]**](EventType.md)| Event types to include. Omit to include every public event type. | [optional] 
+ **var_from** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] 
+ **to** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] 
+ **file_format** | [**EventExportFileFormat**](.md)| Format of the generated export file. | [optional] 
+ **compression_format** | [**EventExportCompressionFormat**](.md)| Compression applied to the generated export file. | [optional] 
+ **file_name** | **str**| Optional name for the generated export file. | [optional] 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**ExportLink**](ExportLink.md)
+[**EventExportApi5Envelope**](EventExportApi5Envelope.md)
 
 ### Authorization
 
@@ -530,22 +542,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**202** | Accepted |  -  |
+**202** | Accepted |  * Location -  <br>  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **events_get**
-> List[RecipientEvent] events_get(event_types=event_types, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset)
+> EventDetailsListApi5Envelope events_get(event_types=event_types, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Load Events
+List Events
 
-Returns a log of delivery events filtered by specified parameters. Required Access Level: ViewReports
+Returns a page of delivery and engagement events for the account. Follow the page.next operation when page.has_more is true. Required Access Level: ViewReports
 
 ### Example
 
@@ -553,16 +566,15 @@ Returns a log of delivery events filtered by specified parameters. Required Acce
 
 ```python
 import ElasticEmail
+from ElasticEmail.models.event_details_list_api5_envelope import EventDetailsListApi5Envelope
 from ElasticEmail.models.event_type import EventType
-from ElasticEmail.models.events_order_by import EventsOrderBy
-from ElasticEmail.models.recipient_event import RecipientEvent
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -580,16 +592,17 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.EventsApi(api_client)
-    event_types = [ElasticEmail.EventType()] # List[EventType] | Types of Events to return (optional)
-    var_from = '2013-10-20T19:20:30+01:00' # datetime | Starting date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    to = '2013-10-20T19:20:30+01:00' # datetime | Ending date for search in YYYY-MM-DDThh:mm:ss format. (optional)
-    order_by = 'DateDescending' # EventsOrderBy |  (optional) (default to 'DateDescending')
-    limit = 56 # int | How many items to load. Maximum for this request is 1000 items (optional)
-    offset = 20 # int | How many items should be returned ahead. (optional)
+    event_types = [ElasticEmail.EventType()] # List[EventType] | Event types to include. Omit to include every public event type. (optional)
+    var_from = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. (optional)
+    to = '2013-10-20T19:20:30+01:00' # datetime | Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. (optional)
+    order_by = ElasticEmail.EventOrderBy() # EventOrderBy | Ordering for event timestamps. (optional)
+    limit = 50 # int | How many events to return. (optional) (default to 50)
+    offset = 0 # int | How many matching events to skip. (optional) (default to 0)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Load Events
-        api_response = api_instance.events_get(event_types=event_types, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset)
+        # List Events
+        api_response = api_instance.events_get(event_types=event_types, var_from=var_from, to=to, order_by=order_by, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of EventsApi->events_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -603,16 +616,17 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **event_types** | [**List[EventType]**](EventType.md)| Types of Events to return | [optional] 
- **var_from** | **datetime**| Starting date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **to** | **datetime**| Ending date for search in YYYY-MM-DDThh:mm:ss format. | [optional] 
- **order_by** | [**EventsOrderBy**](.md)|  | [optional] [default to &#39;DateDescending&#39;]
- **limit** | **int**| How many items to load. Maximum for this request is 1000 items | [optional] 
- **offset** | **int**| How many items should be returned ahead. | [optional] 
+ **event_types** | [**List[EventType]**](EventType.md)| Event types to include. Omit to include every public event type. | [optional] 
+ **var_from** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to start the range. | [optional] 
+ **to** | **datetime**| Inclusive RFC 3339 UTC timestamp ending in Z at which to end the range. | [optional] 
+ **order_by** | [**EventOrderBy**](.md)| Ordering for event timestamps. | [optional] 
+ **limit** | **int**| How many events to return. | [optional] [default to 50]
+ **offset** | **int**| How many matching events to skip. | [optional] [default to 0]
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**List[RecipientEvent]**](RecipientEvent.md)
+[**EventDetailsListApi5Envelope**](EventDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -621,13 +635,96 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **events_messages_by_msgid_get**
+> MessageEventHistoryApi5Envelope events_messages_by_msgid_get(msgid, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+
+Load Message Event History
+
+Returns the complete retained event history for one message ID. When the retained partition exists but no event has arrived yet, the response is Pending and its poll tells the caller how to wait. A false EventHorizon.HistoryComplete means delivery is still pending or the message's log partition has expired; inspect EventHorizon.Detail to distinguish them. Required Access Level: ViewReports
+
+### Example
+
+* Api Key Authentication (apikey):
+
+```python
+import ElasticEmail
+from ElasticEmail.models.message_event_history_api5_envelope import MessageEventHistoryApi5Envelope
+from ElasticEmail.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
+# See configuration.py for a list of all supported configuration parameters.
+configuration = ElasticEmail.Configuration(
+    host = "https://api.elasticemail.com/v5"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure API key authorization: apikey
+configuration.api_key['apikey'] = os.environ["API_KEY"]
+
+# Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+# configuration.api_key_prefix['apikey'] = 'Bearer'
+
+# Enter a context with an instance of the API client
+with ElasticEmail.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = ElasticEmail.EventsApi(api_client)
+    msgid = 'msgid_example' # str | Message identifier returned when the email was sent.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
+
+    try:
+        # Load Message Event History
+        api_response = api_instance.events_messages_by_msgid_get(msgid, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of EventsApi->events_messages_by_msgid_get:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling EventsApi->events_messages_by_msgid_get: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **msgid** | **str**| Message identifier returned when the email was sent. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
+
+### Return type
+
+[**MessageEventHistoryApi5Envelope**](MessageEventHistoryApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

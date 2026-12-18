@@ -1,6 +1,6 @@
 # TemplateScope
 
-Visibility of a template
+Where an email template is available. Personal templates belong only to this account; Global templates are also available to its sub-accounts.
 
 ## Enum
 

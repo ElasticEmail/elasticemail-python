@@ -1,15 +1,16 @@
 # Suppression
 
-Suppression - Email returning Hard Bounces
+A suppressed recipient and the reason it cannot receive email.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**email** | **str** | Proper email address. | [optional] 
-**friendly_error_message** | **str** | RFC error message | [optional] 
-**error_code** | **int** | SMTP Error code | [optional] 
-**date_updated** | **datetime** | Last change date | [optional] 
+**email** | **str** | Suppressed email address. | 
+**type** | [**SuppressionType**](SuppressionType.md) |  | 
+**friendly_error_message** | **str** | Explanation recorded when the address was suppressed, when available. | [optional] 
+**error_code** | **int** | SMTP error code that caused a bounce, when available. | [optional] 
+**date_updated** | **datetime** | When the suppression was last changed. | [optional] 
 
 ## Example
 

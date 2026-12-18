@@ -1,6 +1,6 @@
 # EventType
 
-Type of event
+Public delivery and engagement event types.
 
 ## Enum
 

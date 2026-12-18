@@ -2,7 +2,7 @@ import os
 import sys
 import ElasticEmail
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -22,7 +22,7 @@ with ElasticEmail.ApiClient(configuration) as api_client:
     name = "Best contacts"  # str | Name of your list.
 
     try:
-        api_instance.lists_by_name_delete(name)
+        api_instance.lists_by_listname_delete(name)
         print("List deleted.")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ListsApi->lists_by_name_delete: %s\n" % e)
+        print("Exception when calling ListsApi->lists_by_listname_delete: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))

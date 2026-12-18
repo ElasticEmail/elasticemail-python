@@ -2,7 +2,7 @@ import os
 import sys
 import ElasticEmail
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -27,4 +27,4 @@ with ElasticEmail.ApiClient(configuration) as api_client:
         api_instance.contacts_by_email_delete(email)
         print("Contact deleted.")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ContactsApi->contacts_by_email_delete: %s\n" % e)
+        print("Exception when calling ContactsApi->contacts_by_email_delete: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))

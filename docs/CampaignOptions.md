@@ -1,19 +1,19 @@
 # CampaignOptions
 
-Different send options for a Campaign
+Scheduling, tracking and split-test options for a campaign.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**delivery_optimization** | [**DeliveryOptimizationType**](DeliveryOptimizationType.md) |  | [optional] [default to DeliveryOptimizationType.NONE]
-**track_opens** | **bool** | Should the opens be tracked? If no value has been provided, Account&#39;s default setting will be used. | [optional] 
-**track_clicks** | **bool** | Should the clicks be tracked? If no value has been provided, Account&#39;s default setting will be used. | [optional] 
-**schedule_for** | **datetime** | Date when this Campaign is scheduled to be sent on | [optional] 
-**trigger_frequency** | **float** | How often (in minutes) to send the campaign | [optional] 
-**trigger_count** | **int** | How many times send the campaign | [optional] 
-**split_options** | [**SplitOptions**](SplitOptions.md) |  | [optional] 
-**send_at_local_time** | **bool** | Send email at local time of contact. | [optional] 
+**delivery_optimization** | [**CampaignDeliveryOptimization**](CampaignDeliveryOptimization.md) |  | [optional] 
+**track_opens** | **bool** | Whether open tracking is enabled. Null uses the account default. | [optional] 
+**track_clicks** | **bool** | Whether click tracking is enabled. Null uses the account default. | [optional] 
+**schedule_for** | **datetime** | UTC date and time to send this campaign, when scheduled. | [optional] 
+**trigger_frequency** | **float** | Minutes between recurring sends. Defaults to 0 when omitted. | [optional] 
+**trigger_count** | **int** | Number of recurring sends. Defaults to 1 when omitted. | [optional] 
+**split_options** | [**CampaignSplitOptions**](CampaignSplitOptions.md) |  | [optional] 
+**send_at_local_time** | **bool** | Whether each recipient receives the email at its local time. | [optional] 
 
 ## Example
 

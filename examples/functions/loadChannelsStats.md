@@ -32,7 +32,7 @@ from pprint import pprint
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
 
-Defining the host is optional and defaults to https://api.elasticemail.com/v4
+Defining the host is optional and defaults to https://api.elasticemail.com/v5
 
 ```python
 configuration = ElasticEmail.Configuration()
@@ -75,9 +75,9 @@ Use try & except block to call `statistics_channels_get` method from the API to 
 ```python
     try:
         api_response = api_instance.statistics_channels_get(limit=100, offset=0)
-        pprint(api_response)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling StatisticsApi->statistics_channels_get: %s\n" % e)
+        print("Exception when calling StatisticsApi->statistics_channels_get: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 
@@ -89,7 +89,7 @@ import sys
 import ElasticEmail
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -108,9 +108,9 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
     try:
         api_response = api_instance.statistics_channels_get(limit=100, offset=0)
-        pprint(api_response)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling StatisticsApi->statistics_channels_get: %s\n" % e)
+        print("Exception when calling StatisticsApi->statistics_channels_get: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 ## Run the code
