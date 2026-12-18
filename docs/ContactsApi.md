@@ -1,26 +1,31 @@
 # ElasticEmail.ContactsApi
 
-All URIs are relative to *https://api.elasticemail.com/v4*
+All URIs are relative to *https://api.elasticemail.com/v5*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**contacts_by_email_delete**](ContactsApi.md#contacts_by_email_delete) | **DELETE** /contacts/{email} | Delete Contact
-[**contacts_by_email_get**](ContactsApi.md#contacts_by_email_get) | **GET** /contacts/{email} | Load Contact
-[**contacts_by_email_put**](ContactsApi.md#contacts_by_email_put) | **PUT** /contacts/{email} | Update Contact
-[**contacts_delete_post**](ContactsApi.md#contacts_delete_post) | **POST** /contacts/delete | Delete Contacts Bulk
-[**contacts_export_by_id_status_get**](ContactsApi.md#contacts_export_by_id_status_get) | **GET** /contacts/export/{id}/status | Check Export Status
+[**contacts_by_email_get**](ContactsApi.md#contacts_by_email_get) | **GET** /contacts/{email} | Get Contact
+[**contacts_by_email_history_get**](ContactsApi.md#contacts_by_email_history_get) | **GET** /contacts/{email}/history | Load Contact History
+[**contacts_by_email_patch**](ContactsApi.md#contacts_by_email_patch) | **PATCH** /contacts/{email} | Update Contact
+[**contacts_delete_by_rule_post**](ContactsApi.md#contacts_delete_by_rule_post) | **POST** /contacts/delete/by-rule | Delete Contacts by Rule
+[**contacts_delete_post**](ContactsApi.md#contacts_delete_post) | **POST** /contacts/delete | Delete Contacts
+[**contacts_export_all_post**](ContactsApi.md#contacts_export_all_post) | **POST** /contacts/export/all | Export All Contacts
+[**contacts_export_by_id_status_get**](ContactsApi.md#contacts_export_by_id_status_get) | **GET** /contacts/export/{id}/status | Get Contact Export Status
+[**contacts_export_by_rule_post**](ContactsApi.md#contacts_export_by_rule_post) | **POST** /contacts/export/by-rule | Export Contacts by Rule
 [**contacts_export_post**](ContactsApi.md#contacts_export_post) | **POST** /contacts/export | Export Contacts
-[**contacts_get**](ContactsApi.md#contacts_get) | **GET** /contacts | Load Contacts
-[**contacts_import_post**](ContactsApi.md#contacts_import_post) | **POST** /contacts/import | Upload Contacts
-[**contacts_post**](ContactsApi.md#contacts_post) | **POST** /contacts | Add Contact
+[**contacts_get**](ContactsApi.md#contacts_get) | **GET** /contacts | List Contacts
+[**contacts_import_from_url_post**](ContactsApi.md#contacts_import_from_url_post) | **POST** /contacts/import/from-url | Import Contacts from URL
+[**contacts_import_post**](ContactsApi.md#contacts_import_post) | **POST** /contacts/import | Import Contacts
+[**contacts_post**](ContactsApi.md#contacts_post) | **POST** /contacts | Add Contacts
 
 
 # **contacts_by_email_delete**
-> contacts_by_email_delete(email)
+> ContactDetailsApi5Envelope contacts_by_email_delete(email, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Delete Contact
 
-Deletes the provided contact. Required Access Level: ModifyContacts
+Deletes a contact and returns it as it was. The contact leaves its automations, and email still waiting to be sent to it is cancelled. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -28,13 +33,14 @@ Deletes the provided contact. Required Access Level: ModifyContacts
 
 ```python
 import ElasticEmail
+from ElasticEmail.models.contact_details_api5_envelope import ContactDetailsApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -52,11 +58,14 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    email = 'mail@example.com' # str | Proper email address.
+    email = 'email_example' # str | The contact's email address.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Delete Contact
-        api_instance.contacts_by_email_delete(email)
+        api_response = api_instance.contacts_by_email_delete(email, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of ContactsApi->contacts_by_email_delete:\n")
+        pprint(api_response)
     except Exception as e:
         print("Exception when calling ContactsApi->contacts_by_email_delete: %s\n" % e)
 ```
@@ -68,11 +77,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **email** | **str**| Proper email address. | 
+ **email** | **str**| The contact&#39;s email address. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**ContactDetailsApi5Envelope**](ContactDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -81,22 +91,23 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **contacts_by_email_get**
-> Contact contacts_by_email_get(email)
+> ContactDetailsApi5Envelope contacts_by_email_get(email, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Load Contact
+Get Contact
 
-Load detailed contact information for specified email. Required Access Level: ViewContacts
+Returns one contact, with the reasons its status stops marketing or transactional email, if it does. Required Access Level: ViewContacts
 
 ### Example
 
@@ -104,14 +115,14 @@ Load detailed contact information for specified email. Required Access Level: Vi
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.contact import Contact
+from ElasticEmail.models.contact_details_api5_envelope import ContactDetailsApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -129,11 +140,12 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    email = 'mail@example.com' # str | Proper email address.
+    email = 'email_example' # str | The contact's email address.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Load Contact
-        api_response = api_instance.contacts_by_email_get(email)
+        # Get Contact
+        api_response = api_instance.contacts_by_email_get(email, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of ContactsApi->contacts_by_email_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -147,11 +159,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **email** | **str**| Proper email address. | 
+ **email** | **str**| The contact&#39;s email address. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**Contact**](Contact.md)
+[**ContactDetailsApi5Envelope**](ContactDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -160,22 +173,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **contacts_by_email_put**
-> Contact contacts_by_email_put(email, contact_update_payload)
+# **contacts_by_email_history_get**
+> ContactHistoryEventListApi5Envelope contacts_by_email_history_get(email, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Update Contact
+Load Contact History
 
-Update selected contact. Omitted contact's fields will not be changed. Required Access Level: ModifyContacts
+Returns a contact's history, newest first: opens, clicks, bounces, unsubscribes, status changes and the like. The account keeps it only while its contact history option is on. Required Access Level: ViewContacts
 
 ### Example
 
@@ -183,15 +197,14 @@ Update selected contact. Omitted contact's fields will not be changed. Required 
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.contact import Contact
-from ElasticEmail.models.contact_update_payload import ContactUpdatePayload
+from ElasticEmail.models.contact_history_event_list_api5_envelope import ContactHistoryEventListApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -209,16 +222,18 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    email = 'mail@example.com' # str | Proper email address.
-    contact_update_payload = ElasticEmail.ContactUpdatePayload() # ContactUpdatePayload | 
+    email = 'email_example' # str | The contact's email address.
+    limit = 50 # int | How many events to return. (optional) (default to 50)
+    offset = 0 # int | How many events to skip. (optional) (default to 0)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Update Contact
-        api_response = api_instance.contacts_by_email_put(email, contact_update_payload)
-        print("The response of ContactsApi->contacts_by_email_put:\n")
+        # Load Contact History
+        api_response = api_instance.contacts_by_email_history_get(email, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of ContactsApi->contacts_by_email_history_get:\n")
         pprint(api_response)
     except Exception as e:
-        print("Exception when calling ContactsApi->contacts_by_email_put: %s\n" % e)
+        print("Exception when calling ContactsApi->contacts_by_email_history_get: %s\n" % e)
 ```
 
 
@@ -228,12 +243,14 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **email** | **str**| Proper email address. | 
- **contact_update_payload** | [**ContactUpdatePayload**](ContactUpdatePayload.md)|  | 
+ **email** | **str**| The contact&#39;s email address. | 
+ **limit** | **int**| How many events to return. | [optional] [default to 50]
+ **offset** | **int**| How many events to skip. | [optional] [default to 0]
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**Contact**](Contact.md)
+[**ContactHistoryEventListApi5Envelope**](ContactHistoryEventListApi5Envelope.md)
 
 ### Authorization
 
@@ -241,23 +258,24 @@ Name | Type | Description  | Notes
 
 ### HTTP request headers
 
- - **Content-Type**: application/json
- - **Accept**: application/json
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **contacts_delete_post**
-> contacts_delete_post(emails_payload)
+# **contacts_by_email_patch**
+> ContactDetailsApi5Envelope contacts_by_email_patch(email, contact_changes, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Delete Contacts Bulk
+Update Contact
 
-Deletes provided contacts in bulk. Required Access Level: ModifyContacts
+Changes a contact's first name, last name or custom field values. Only the fields given change: a field left out keeps its value, and an empty value clears it. Custom fields the account does not have are ignored, and a note names them. The status and consent do not change here. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -265,14 +283,15 @@ Deletes provided contacts in bulk. Required Access Level: ModifyContacts
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.emails_payload import EmailsPayload
+from ElasticEmail.models.contact_changes import ContactChanges
+from ElasticEmail.models.contact_details_api5_envelope import ContactDetailsApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -290,11 +309,182 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    emails_payload = ElasticEmail.EmailsPayload() # EmailsPayload | Provide either rule or a list of emails, not both.
+    email = 'email_example' # str | The contact's email address.
+    contact_changes = ElasticEmail.ContactChanges() # ContactChanges | The fields to change.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Delete Contacts Bulk
-        api_instance.contacts_delete_post(emails_payload)
+        # Update Contact
+        api_response = api_instance.contacts_by_email_patch(email, contact_changes, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of ContactsApi->contacts_by_email_patch:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ContactsApi->contacts_by_email_patch: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **email** | **str**| The contact&#39;s email address. | 
+ **contact_changes** | [**ContactChanges**](ContactChanges.md)| The fields to change. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
+
+### Return type
+
+[**ContactDetailsApi5Envelope**](ContactDetailsApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **contacts_delete_by_rule_post**
+> ContactsDeletedApi5Envelope contacts_delete_by_rule_post(contact_selection_by_rule, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+
+Delete Contacts by Rule
+
+Deletes the contacts that match a rule, and returns how many it deleted. The rule needs at least one complete condition; no operation deletes every contact. Deleted contacts leave their automations, but email already waiting to be sent to them is still sent; delete contacts by address to cancel it. Required Access Level: ModifyContacts
+
+### Example
+
+* Api Key Authentication (apikey):
+
+```python
+import ElasticEmail
+from ElasticEmail.models.contact_selection_by_rule import ContactSelectionByRule
+from ElasticEmail.models.contacts_deleted_api5_envelope import ContactsDeletedApi5Envelope
+from ElasticEmail.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
+# See configuration.py for a list of all supported configuration parameters.
+configuration = ElasticEmail.Configuration(
+    host = "https://api.elasticemail.com/v5"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure API key authorization: apikey
+configuration.api_key['apikey'] = os.environ["API_KEY"]
+
+# Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+# configuration.api_key_prefix['apikey'] = 'Bearer'
+
+# Enter a context with an instance of the API client
+with ElasticEmail.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = ElasticEmail.ContactsApi(api_client)
+    contact_selection_by_rule = ElasticEmail.ContactSelectionByRule() # ContactSelectionByRule | The rule that selects the contacts to delete.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
+
+    try:
+        # Delete Contacts by Rule
+        api_response = api_instance.contacts_delete_by_rule_post(contact_selection_by_rule, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of ContactsApi->contacts_delete_by_rule_post:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ContactsApi->contacts_delete_by_rule_post: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **contact_selection_by_rule** | [**ContactSelectionByRule**](ContactSelectionByRule.md)| The rule that selects the contacts to delete. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
+
+### Return type
+
+[**ContactsDeletedApi5Envelope**](ContactsDeletedApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **contacts_delete_post**
+> ContactDeletionsApi5Envelope contacts_delete_post(contact_selection_by_emails, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+
+Delete Contacts
+
+Deletes contacts by address, up to 1,000. The response says, for each address, whether its contact was deleted or does not exist. Deleted contacts leave their automations. Email still waiting to be sent to every address given is cancelled, whether or not the account has a contact with it. No operation deletes every contact. Required Access Level: ModifyContacts
+
+### Example
+
+* Api Key Authentication (apikey):
+
+```python
+import ElasticEmail
+from ElasticEmail.models.contact_deletions_api5_envelope import ContactDeletionsApi5Envelope
+from ElasticEmail.models.contact_selection_by_emails import ContactSelectionByEmails
+from ElasticEmail.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
+# See configuration.py for a list of all supported configuration parameters.
+configuration = ElasticEmail.Configuration(
+    host = "https://api.elasticemail.com/v5"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure API key authorization: apikey
+configuration.api_key['apikey'] = os.environ["API_KEY"]
+
+# Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+# configuration.api_key_prefix['apikey'] = 'Bearer'
+
+# Enter a context with an instance of the API client
+with ElasticEmail.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = ElasticEmail.ContactsApi(api_client)
+    contact_selection_by_emails = ElasticEmail.ContactSelectionByEmails() # ContactSelectionByEmails | Addresses of the contacts to delete.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
+
+    try:
+        # Delete Contacts
+        api_response = api_instance.contacts_delete_post(contact_selection_by_emails, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of ContactsApi->contacts_delete_post:\n")
+        pprint(api_response)
     except Exception as e:
         print("Exception when calling ContactsApi->contacts_delete_post: %s\n" % e)
 ```
@@ -306,11 +496,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **emails_payload** | [**EmailsPayload**](EmailsPayload.md)| Provide either rule or a list of emails, not both. | 
+ **contact_selection_by_emails** | [**ContactSelectionByEmails**](ContactSelectionByEmails.md)| Addresses of the contacts to delete. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**ContactDeletionsApi5Envelope**](ContactDeletionsApi5Envelope.md)
 
 ### Authorization
 
@@ -319,22 +510,23 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: Not defined
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **contacts_export_by_id_status_get**
-> ExportStatus contacts_export_by_id_status_get(id)
+# **contacts_export_all_post**
+> ContactExportApi5Envelope contacts_export_all_post(file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Check Export Status
+Export All Contacts
 
-Check the current status of the export. Required Access Level: Export
+Starts an export of every contact on the account to a file. Poll the export's status until it is Ready, then download the file. Required Access Level: Export
 
 ### Example
 
@@ -342,14 +534,14 @@ Check the current status of the export. Required Access Level: Export
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.export_status import ExportStatus
+from ElasticEmail.models.contact_export_api5_envelope import ContactExportApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -367,11 +559,98 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    id = 'E33EBA7A-C20D-4D3D-8F2F-5EEF42F58E6F' # str | ID of the exported file
+    file_format = ElasticEmail.ContactExportFileFormat() # ContactExportFileFormat | The file's format. (optional)
+    compression_format = ElasticEmail.ContactExportCompressionFormat() # ContactExportCompressionFormat | The file's compression. (optional)
+    file_name = 'file_name_example' # str | The file's name; the format's extension is added when missing. contacts.csv, for example, when left out. (optional)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Check Export Status
-        api_response = api_instance.contacts_export_by_id_status_get(id)
+        # Export All Contacts
+        api_response = api_instance.contacts_export_all_post(file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of ContactsApi->contacts_export_all_post:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ContactsApi->contacts_export_all_post: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **file_format** | [**ContactExportFileFormat**](.md)| The file&#39;s format. | [optional] 
+ **compression_format** | [**ContactExportCompressionFormat**](.md)| The file&#39;s compression. | [optional] 
+ **file_name** | **str**| The file&#39;s name; the format&#39;s extension is added when missing. contacts.csv, for example, when left out. | [optional] 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
+
+### Return type
+
+[**ContactExportApi5Envelope**](ContactExportApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**202** | Accepted |  * Location -  <br>  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **contacts_export_by_id_status_get**
+> ContactExportStatusApi5Envelope contacts_export_by_id_status_get(id, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+
+Get Contact Export Status
+
+Returns where a contact export is. Its file can be downloaded once it is Ready. Required Access Level: Export
+
+### Example
+
+* Api Key Authentication (apikey):
+
+```python
+import ElasticEmail
+from ElasticEmail.models.contact_export_status_api5_envelope import ContactExportStatusApi5Envelope
+from ElasticEmail.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
+# See configuration.py for a list of all supported configuration parameters.
+configuration = ElasticEmail.Configuration(
+    host = "https://api.elasticemail.com/v5"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure API key authorization: apikey
+configuration.api_key['apikey'] = os.environ["API_KEY"]
+
+# Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+# configuration.api_key_prefix['apikey'] = 'Bearer'
+
+# Enter a context with an instance of the API client
+with ElasticEmail.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = ElasticEmail.ContactsApi(api_client)
+    id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID | The export's id, as the export operation returned it.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
+
+    try:
+        # Get Contact Export Status
+        api_response = api_instance.contacts_export_by_id_status_get(id, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of ContactsApi->contacts_export_by_id_status_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -385,11 +664,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **id** | **str**| ID of the exported file | 
+ **id** | **UUID**| The export&#39;s id, as the export operation returned it. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**ExportStatus**](ExportStatus.md)
+[**ContactExportStatusApi5Envelope**](ContactExportStatusApi5Envelope.md)
 
 ### Authorization
 
@@ -398,22 +678,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **contacts_export_post**
-> ExportLink contacts_export_post(file_format=file_format, rule=rule, emails=emails, compression_format=compression_format, file_name=file_name)
+# **contacts_export_by_rule_post**
+> ContactExportApi5Envelope contacts_export_by_rule_post(contact_selection_by_rule, file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Export Contacts
+Export Contacts by Rule
 
-Request an Export of specified Contacts. Required Access Level: Export
+Starts an export of the contacts that match a rule to a file. The rule needs at least one complete condition; to export every contact, use the operation for all contacts. Poll the export's status until it is Ready, then download the file. Required Access Level: Export
 
 ### Example
 
@@ -421,16 +702,15 @@ Request an Export of specified Contacts. Required Access Level: Export
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.compression_format import CompressionFormat
-from ElasticEmail.models.export_file_formats import ExportFileFormats
-from ElasticEmail.models.export_link import ExportLink
+from ElasticEmail.models.contact_export_api5_envelope import ContactExportApi5Envelope
+from ElasticEmail.models.contact_selection_by_rule import ContactSelectionByRule
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -448,15 +728,104 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    file_format = 'Csv' # ExportFileFormats | Format of the exported file (optional) (default to 'Csv')
-    rule = 'Status%20=%20Engaged' # str | Query used for filtering. (optional)
-    emails = ['[\"mail@contact.com,mail1@contact.com,mail2@contact.com\"]'] # List[str] | Comma delimited list of contact emails (optional)
-    compression_format = 'None' # CompressionFormat | FileResponse compression format. None or Zip. (optional) (default to 'None')
-    file_name = 'filename.txt' # str | Name of your file including extension. (optional)
+    contact_selection_by_rule = ElasticEmail.ContactSelectionByRule() # ContactSelectionByRule | The rule that selects the contacts to export.
+    file_format = ElasticEmail.ContactExportFileFormat() # ContactExportFileFormat | The file's format. (optional)
+    compression_format = ElasticEmail.ContactExportCompressionFormat() # ContactExportCompressionFormat | The file's compression. (optional)
+    file_name = 'file_name_example' # str | The file's name; the format's extension is added when missing. contacts.csv, for example, when left out. (optional)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
+
+    try:
+        # Export Contacts by Rule
+        api_response = api_instance.contacts_export_by_rule_post(contact_selection_by_rule, file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of ContactsApi->contacts_export_by_rule_post:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ContactsApi->contacts_export_by_rule_post: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **contact_selection_by_rule** | [**ContactSelectionByRule**](ContactSelectionByRule.md)| The rule that selects the contacts to export. | 
+ **file_format** | [**ContactExportFileFormat**](.md)| The file&#39;s format. | [optional] 
+ **compression_format** | [**ContactExportCompressionFormat**](.md)| The file&#39;s compression. | [optional] 
+ **file_name** | **str**| The file&#39;s name; the format&#39;s extension is added when missing. contacts.csv, for example, when left out. | [optional] 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
+
+### Return type
+
+[**ContactExportApi5Envelope**](ContactExportApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**202** | Accepted |  * Location -  <br>  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **contacts_export_post**
+> ContactExportApi5Envelope contacts_export_post(contact_selection_by_emails, file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+
+Export Contacts
+
+Starts an export of contacts given by address, up to 1,000, to a file. Poll the export's status until it is Ready, then download the file. Required Access Level: Export
+
+### Example
+
+* Api Key Authentication (apikey):
+
+```python
+import ElasticEmail
+from ElasticEmail.models.contact_export_api5_envelope import ContactExportApi5Envelope
+from ElasticEmail.models.contact_selection_by_emails import ContactSelectionByEmails
+from ElasticEmail.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
+# See configuration.py for a list of all supported configuration parameters.
+configuration = ElasticEmail.Configuration(
+    host = "https://api.elasticemail.com/v5"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure API key authorization: apikey
+configuration.api_key['apikey'] = os.environ["API_KEY"]
+
+# Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+# configuration.api_key_prefix['apikey'] = 'Bearer'
+
+# Enter a context with an instance of the API client
+with ElasticEmail.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = ElasticEmail.ContactsApi(api_client)
+    contact_selection_by_emails = ElasticEmail.ContactSelectionByEmails() # ContactSelectionByEmails | Addresses of the contacts to export.
+    file_format = ElasticEmail.ContactExportFileFormat() # ContactExportFileFormat | The file's format. (optional)
+    compression_format = ElasticEmail.ContactExportCompressionFormat() # ContactExportCompressionFormat | The file's compression. (optional)
+    file_name = 'file_name_example' # str | The file's name; the format's extension is added when missing. contacts.csv, for example, when left out. (optional)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Export Contacts
-        api_response = api_instance.contacts_export_post(file_format=file_format, rule=rule, emails=emails, compression_format=compression_format, file_name=file_name)
+        api_response = api_instance.contacts_export_post(contact_selection_by_emails, file_format=file_format, compression_format=compression_format, file_name=file_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of ContactsApi->contacts_export_post:\n")
         pprint(api_response)
     except Exception as e:
@@ -470,15 +839,15 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **file_format** | [**ExportFileFormats**](.md)| Format of the exported file | [optional] [default to &#39;Csv&#39;]
- **rule** | **str**| Query used for filtering. | [optional] 
- **emails** | [**List[str]**](str.md)| Comma delimited list of contact emails | [optional] 
- **compression_format** | [**CompressionFormat**](.md)| FileResponse compression format. None or Zip. | [optional] [default to &#39;None&#39;]
- **file_name** | **str**| Name of your file including extension. | [optional] 
+ **contact_selection_by_emails** | [**ContactSelectionByEmails**](ContactSelectionByEmails.md)| Addresses of the contacts to export. | 
+ **file_format** | [**ContactExportFileFormat**](.md)| The file&#39;s format. | [optional] 
+ **compression_format** | [**ContactExportCompressionFormat**](.md)| The file&#39;s compression. | [optional] 
+ **file_name** | **str**| The file&#39;s name; the format&#39;s extension is added when missing. contacts.csv, for example, when left out. | [optional] 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**ExportLink**](ExportLink.md)
+[**ContactExportApi5Envelope**](ContactExportApi5Envelope.md)
 
 ### Authorization
 
@@ -486,23 +855,24 @@ Name | Type | Description  | Notes
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**202** | Accepted |  -  |
+**202** | Accepted |  * Location -  <br>  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **contacts_get**
-> List[Contact] contacts_get(limit=limit, offset=offset)
+> ContactDetailsListApi5Envelope contacts_get(limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Load Contacts
+List Contacts
 
-Returns a list of contacts. Required Access Level: ViewContacts
+Returns the account's contacts, newest first. Each contact says why its status stops marketing or transactional email, if it does. Pages reach 100,000 contacts deep (offset + limit); export the contacts to read further. Required Access Level: ViewContacts
 
 ### Example
 
@@ -510,14 +880,14 @@ Returns a list of contacts. Required Access Level: ViewContacts
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.contact import Contact
+from ElasticEmail.models.contact_details_list_api5_envelope import ContactDetailsListApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -535,12 +905,13 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    limit = 100 # int | Maximum number of returned items. (optional)
-    offset = 20 # int | How many items should be returned ahead. (optional)
+    limit = 50 # int | How many contacts to return. (optional) (default to 50)
+    offset = 0 # int | How many contacts to skip. offset + limit can be at most 100,000. (optional) (default to 0)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Load Contacts
-        api_response = api_instance.contacts_get(limit=limit, offset=offset)
+        # List Contacts
+        api_response = api_instance.contacts_get(limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of ContactsApi->contacts_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -554,12 +925,13 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **limit** | **int**| Maximum number of returned items. | [optional] 
- **offset** | **int**| How many items should be returned ahead. | [optional] 
+ **limit** | **int**| How many contacts to return. | [optional] [default to 50]
+ **offset** | **int**| How many contacts to skip. offset + limit can be at most 100,000. | [optional] [default to 0]
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**List[Contact]**](Contact.md)
+[**ContactDetailsListApi5Envelope**](ContactDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -568,22 +940,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **contacts_import_post**
-> contacts_import_post(list_name=list_name, encoding_name=encoding_name, file_url=file_url, file=file)
+# **contacts_import_from_url_post**
+> ContactImportApi5Envelope contacts_import_from_url_post(contact_import_from_url, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Upload Contacts
+Import Contacts from URL
 
-Upload contacts from a file. Required Access Level: ModifyContacts
+Imports contacts from a CSV file, or from a ZIP archive holding one, that the service downloads from a public http or https URL, in the background. The file needs an Email column; its other columns that match contact fields are saved too. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -591,13 +964,15 @@ Upload contacts from a file. Required Access Level: ModifyContacts
 
 ```python
 import ElasticEmail
+from ElasticEmail.models.contact_import_api5_envelope import ContactImportApi5Envelope
+from ElasticEmail.models.contact_import_from_url import ContactImportFromUrl
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -615,14 +990,99 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    list_name = 'list_name_example' # str | Name of an existing list to add these contacts to (optional)
-    encoding_name = 'encoding_name_example' # str | In what encoding the file is uploaded (optional)
-    file_url = 'file_url_example' # str | Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one. (optional)
-    file = None # bytes |  (optional)
+    contact_import_from_url = ElasticEmail.ContactImportFromUrl() # ContactImportFromUrl | Where to download the file from, and the list to add its contacts to.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Upload Contacts
-        api_instance.contacts_import_post(list_name=list_name, encoding_name=encoding_name, file_url=file_url, file=file)
+        # Import Contacts from URL
+        api_response = api_instance.contacts_import_from_url_post(contact_import_from_url, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of ContactsApi->contacts_import_from_url_post:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ContactsApi->contacts_import_from_url_post: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **contact_import_from_url** | [**ContactImportFromUrl**](ContactImportFromUrl.md)| Where to download the file from, and the list to add its contacts to. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
+
+### Return type
+
+[**ContactImportApi5Envelope**](ContactImportApi5Envelope.md)
+
+### Authorization
+
+[apikey](../README.md#apikey)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**202** | Accepted |  * Location -  <br>  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **contacts_import_post**
+> ContactImportApi5Envelope contacts_import_post(body, content_disposition=content_disposition, list_name=list_name, encoding_name=encoding_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+
+Import Contacts
+
+Imports contacts from a CSV file, or from a ZIP archive holding one, sent as the raw request body with its name in Content-Disposition, such as attachment; filename="contacts.csv". The file needs an Email column; its other columns that match contact fields are saved too. The contacts are saved before the response. Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. Required Access Level: ModifyContacts
+
+### Example
+
+* Api Key Authentication (apikey):
+
+```python
+import ElasticEmail
+from ElasticEmail.models.contact_import_api5_envelope import ContactImportApi5Envelope
+from ElasticEmail.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
+# See configuration.py for a list of all supported configuration parameters.
+configuration = ElasticEmail.Configuration(
+    host = "https://api.elasticemail.com/v5"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure API key authorization: apikey
+configuration.api_key['apikey'] = os.environ["API_KEY"]
+
+# Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+# configuration.api_key_prefix['apikey'] = 'Bearer'
+
+# Enter a context with an instance of the API client
+with ElasticEmail.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = ElasticEmail.ContactsApi(api_client)
+    body = None # bytes | Send the file's raw bytes as the whole body, not JSON or multipart, with the file's own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation's other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. The file to import, sent as the whole body.
+    content_disposition = 'content_disposition_example' # str | The file's name, as attachment; filename=\"name.ext\" (or filename*= for a non-ASCII name). (optional)
+    list_name = 'list_name_example' # str | The exact name of an existing list to add the contacts to. Leave out to add them to no list. (optional)
+    encoding_name = 'encoding_name_example' # str | The file's text encoding, such as utf-8 or iso-8859-1; utf-8 when left out. (optional)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
+
+    try:
+        # Import Contacts
+        api_response = api_instance.contacts_import_post(body, content_disposition=content_disposition, list_name=list_name, encoding_name=encoding_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of ContactsApi->contacts_import_post:\n")
+        pprint(api_response)
     except Exception as e:
         print("Exception when calling ContactsApi->contacts_import_post: %s\n" % e)
 ```
@@ -634,14 +1094,15 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **list_name** | **str**| Name of an existing list to add these contacts to | [optional] 
- **encoding_name** | **str**| In what encoding the file is uploaded | [optional] 
- **file_url** | **str**| Optional http or https URL of a CSV file to import. It must lead to a public internet address, not a private, loopback or other internal one. | [optional] 
- **file** | **bytes**|  | [optional] 
+ **body** | **bytes**| Send the file&#39;s raw bytes as the whole body, not JSON or multipart, with the file&#39;s own Content-Type (such as application/pdf, or application/octet-stream) and its name in a Content-Disposition header; give the operation&#39;s other values as query parameters. A file that is itself JSON goes as application/octet-stream, since a JSON body is taken for a mistake, such as base64 in JSON. The file to import, sent as the whole body. | 
+ **content_disposition** | **str**| The file&#39;s name, as attachment; filename&#x3D;\&quot;name.ext\&quot; (or filename*&#x3D; for a non-ASCII name). | [optional] 
+ **list_name** | **str**| The exact name of an existing list to add the contacts to. Leave out to add them to no list. | [optional] 
+ **encoding_name** | **str**| The file&#39;s text encoding, such as utf-8 or iso-8859-1; utf-8 when left out. | [optional] 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**ContactImportApi5Envelope**](ContactImportApi5Envelope.md)
 
 ### Authorization
 
@@ -649,23 +1110,24 @@ void (empty response body)
 
 ### HTTP request headers
 
- - **Content-Type**: multipart/form-data
- - **Accept**: Not defined
+ - **Content-Type**: application/octet-stream
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**202** | Accepted |  -  |
+**202** | Accepted |  * Location -  <br>  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **contacts_post**
-> List[Contact] contacts_post(contact_payload, listnames=listnames)
+> ContactAdditionsApi5Envelope contacts_post(contacts_to_add, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Add Contact
+Add Contacts
 
-Add new Contacts to your Lists. Up to 1000 can be added (for more please refer to the import request). Required Access Level: ModifyContacts
+Adds up to 1,000 contacts, or updates the account's contacts that already have these addresses, and returns once they are saved. The response gives each contact as stored, and says whether it was created, updated, or kept the status it had: an existing contact's status changes only from Active, Engaged or Transactional to a status that stops some email, and a deleted contact comes back under the same rule. As in v4, an existing contact is replaced with the values given: its names, custom fields and consent that the request leaves out are cleared. To change only some fields of a contact, update it instead. Engaged, Bounced and NotConfirmed are refused for every contact, and so is an address the contact database would take for a stored contact's address with other accents. Custom fields the account does not have are ignored, and a note names them. A custom-field value its field cannot hold (one of the wrong type, or one too long) is refused when one contact is sent; when more are sent it is stored blank, or cut to the field's length, as in v4, and the response gives the contact as stored. Contacts that join a list start its on-add campaigns and automations. On an account that sells paid newsletters, an existing contact left with the status Transactional, Inactive, Unsubscribed or Abuse, given or kept, has its paid subscriptions cancelled. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -673,15 +1135,15 @@ Add new Contacts to your Lists. Up to 1000 can be added (for more please refer t
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.contact import Contact
-from ElasticEmail.models.contact_payload import ContactPayload
+from ElasticEmail.models.contact_additions_api5_envelope import ContactAdditionsApi5Envelope
+from ElasticEmail.models.contacts_to_add import ContactsToAdd
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -699,12 +1161,12 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
-    contact_payload = [ElasticEmail.ContactPayload()] # List[ContactPayload] | 
-    listnames = ['listnames_example'] # List[str] | Names of lists to which the uploaded contacts should be added to (optional)
+    contacts_to_add = ElasticEmail.ContactsToAdd() # ContactsToAdd | The contacts to add, and the lists to add them to.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Add Contact
-        api_response = api_instance.contacts_post(contact_payload, listnames=listnames)
+        # Add Contacts
+        api_response = api_instance.contacts_post(contacts_to_add, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of ContactsApi->contacts_post:\n")
         pprint(api_response)
     except Exception as e:
@@ -718,12 +1180,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **contact_payload** | [**List[ContactPayload]**](ContactPayload.md)|  | 
- **listnames** | [**List[str]**](str.md)| Names of lists to which the uploaded contacts should be added to | [optional] 
+ **contacts_to_add** | [**ContactsToAdd**](ContactsToAdd.md)| The contacts to add, and the lists to add them to. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**List[Contact]**](Contact.md)
+[**ContactAdditionsApi5Envelope**](ContactAdditionsApi5Envelope.md)
 
 ### Authorization
 
@@ -732,13 +1194,14 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

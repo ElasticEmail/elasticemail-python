@@ -3,7 +3,7 @@ import sys
 import ElasticEmail
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -24,7 +24,7 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
     try:
         # Load Template
-        api_response = api_instance.templates_by_name_get(name)
-        pprint(api_response)
+        api_response = api_instance.templates_by_templatename_get(name)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling TemplatesApi->templates_by_name_get: %s\n" % e)
+        print("Exception when calling TemplatesApi->templates_by_templatename_get: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))

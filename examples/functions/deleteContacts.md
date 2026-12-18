@@ -26,12 +26,12 @@ Load libraries using below code:
 import os
 import sys
 import ElasticEmail
-from ElasticEmail.models.emails_payload import EmailsPayload
+from ElasticEmail.models.contact_selection_by_emails import ContactSelectionByEmails
 ```
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
 
-Defining the host is optional and defaults to https://api.elasticemail.com/v4
+Defining the host is optional and defaults to https://api.elasticemail.com/v5
 
 ```python
 configuration = ElasticEmail.Configuration()
@@ -57,7 +57,7 @@ Create an object with an array of email addresses of the contacts to delete. To 
 > Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/contactsDeletePost
 
 ```python
-    emails_payload = EmailsPayload(
+    contact_selection = ContactSelectionByEmails(
         Emails=["johnsmith@domain.com"],
     )
 ```
@@ -67,10 +67,10 @@ Use try & except block to call `contacts_delete_post` method from the API to del
 ```python
     try:
         # Delete Contacts Bulk
-        api_instance.contacts_delete_post(emails_payload)
+        api_instance.contacts_delete_post(contact_selection)
         print("Contacts deleted.")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ContactsApi->contacts_delete_post: %s\n" % e)
+        print("Exception when calling ContactsApi->contacts_delete_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 
@@ -80,9 +80,9 @@ Use try & except block to call `contacts_delete_post` method from the API to del
 import os
 import sys
 import ElasticEmail
-from ElasticEmail.models.emails_payload import EmailsPayload
+from ElasticEmail.models.contact_selection_by_emails import ContactSelectionByEmails
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -99,16 +99,16 @@ with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.ContactsApi(api_client)
 
-    emails_payload = EmailsPayload(
+    contact_selection = ContactSelectionByEmails(
         Emails=["johnsmith@domain.com"],
-    )  # EmailsPayload | Provide either rule or a list of emails, not both.
+    )  # ContactSelectionByEmails | Up to 1000 email addresses.
 
     try:
         # Delete Contacts Bulk
-        api_instance.contacts_delete_post(emails_payload)
+        api_instance.contacts_delete_post(contact_selection)
         print("Contacts deleted.")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ContactsApi->contacts_delete_post: %s\n" % e)
+        print("Exception when calling ContactsApi->contacts_delete_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 ## Run the code

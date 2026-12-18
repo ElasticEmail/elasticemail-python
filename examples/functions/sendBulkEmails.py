@@ -3,13 +3,14 @@ import sys
 import uuid
 import ElasticEmail
 from ElasticEmail.models.email_content import EmailContent
-from ElasticEmail.models.body_part import BodyPart
-from ElasticEmail.models.body_content_type import BodyContentType
-from ElasticEmail.models.email_recipient import EmailRecipient
-from ElasticEmail.models.email_message_data import EmailMessageData
+from ElasticEmail.models.email_body_part import EmailBodyPart
+from ElasticEmail.models.email_body_type import EmailBodyType
+from ElasticEmail.models.bulk_email_recipient import BulkEmailRecipient
+from ElasticEmail.models.email_merge_field import EmailMergeField
+from ElasticEmail.models.bulk_email import BulkEmail
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -25,24 +26,24 @@ Example api call that sends bulk merge email.
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.EmailsApi(api_client)
-    email_message_data = EmailMessageData(
+    bulk_email = BulkEmail(
         Recipients=[
-            EmailRecipient(
+            BulkEmailRecipient(
                 Email="johnsmith@domain.com",
-                Fields={
-                    "name": "John",
-                },
+                Fields=[
+                    EmailMergeField(Name="name", Value="John"),
+                ],
             ),
         ],
         Content=EmailContent(
-            body=[
-                BodyPart(
-                    ContentType=BodyContentType("HTML"),
+            Body=[
+                EmailBodyPart(
+                    ContentType=EmailBodyType("Html"),
                     Content="<strong>Hi {name}!<strong>",
                     Charset="utf-8",
                 ),
-                BodyPart(
-                    ContentType=BodyContentType("PlainText"),
+                EmailBodyPart(
+                    ContentType=EmailBodyType("PlainText"),
                     Content="Hi {name}!",
                     Charset="utf-8",
                 ),
@@ -51,7 +52,7 @@ with ElasticEmail.ApiClient(configuration) as api_client:
             ReplyTo="myemail@domain.com",
             Subject="Example email",
         ),
-    ) # EmailMessageData | Email data
+    ) # BulkEmail | Email data
 
     # One key per send. Reuse it only to retry this send with the same data.
     idempotency_key = str(uuid.uuid4())
@@ -59,8 +60,8 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
     try:
         # Send Bulk Emails
-        api_response = api_instance.emails_post(email_message_data, idempotency_key=idempotency_key)
-        pprint(api_response)
-        print(f"TransactionID: {api_response.transaction_id}, Idempotency-Key: {idempotency_key}")
+        api_response = api_instance.emails_post(bulk_email, idempotency_key=idempotency_key)
+        pprint(api_response.data)
+        print(f"TransactionID: {api_response.data.transaction_id}, Idempotency-Key: {idempotency_key}")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling EmailsApi->emails_post: %s\n" % e)
+        print("Exception when calling EmailsApi->emails_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))

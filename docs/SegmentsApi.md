@@ -1,22 +1,22 @@
 # ElasticEmail.SegmentsApi
 
-All URIs are relative to *https://api.elasticemail.com/v4*
+All URIs are relative to *https://api.elasticemail.com/v5*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**segments_by_name_delete**](SegmentsApi.md#segments_by_name_delete) | **DELETE** /segments/{name} | Delete Segment
-[**segments_by_name_get**](SegmentsApi.md#segments_by_name_get) | **GET** /segments/{name} | Load Segment
-[**segments_by_name_put**](SegmentsApi.md#segments_by_name_put) | **PUT** /segments/{name} | Update Segment
-[**segments_get**](SegmentsApi.md#segments_get) | **GET** /segments | Load Segments
+[**segments_by_segmentname_delete**](SegmentsApi.md#segments_by_segmentname_delete) | **DELETE** /segments/{segmentName} | Delete Segment
+[**segments_by_segmentname_get**](SegmentsApi.md#segments_by_segmentname_get) | **GET** /segments/{segmentName} | Get Segment
+[**segments_by_segmentname_patch**](SegmentsApi.md#segments_by_segmentname_patch) | **PATCH** /segments/{segmentName} | Update Segment
+[**segments_get**](SegmentsApi.md#segments_get) | **GET** /segments | List Segments
 [**segments_post**](SegmentsApi.md#segments_post) | **POST** /segments | Add Segment
 
 
-# **segments_by_name_delete**
-> segments_by_name_delete(name)
+# **segments_by_segmentname_delete**
+> Api5Envelope segments_by_segmentname_delete(segment_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Delete Segment
 
-Delete an existing segment. Required Access Level: ModifyContacts
+Permanently deletes a segment. Its contacts are not changed. The built-in segment 'All Contacts' cannot be deleted. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -24,13 +24,14 @@ Delete an existing segment. Required Access Level: ModifyContacts
 
 ```python
 import ElasticEmail
+from ElasticEmail.models.api5_envelope import Api5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -48,13 +49,16 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.SegmentsApi(api_client)
-    name = 'My Segment 1' # str | Name of your segment.
+    segment_name = 'segment_name_example' # str | Exact segment name.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Delete Segment
-        api_instance.segments_by_name_delete(name)
+        api_response = api_instance.segments_by_segmentname_delete(segment_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of SegmentsApi->segments_by_segmentname_delete:\n")
+        pprint(api_response)
     except Exception as e:
-        print("Exception when calling SegmentsApi->segments_by_name_delete: %s\n" % e)
+        print("Exception when calling SegmentsApi->segments_by_segmentname_delete: %s\n" % e)
 ```
 
 
@@ -64,11 +68,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| Name of your segment. | 
+ **segment_name** | **str**| Exact segment name. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**Api5Envelope**](Api5Envelope.md)
 
 ### Authorization
 
@@ -77,22 +82,23 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **segments_by_name_get**
-> Segment segments_by_name_get(name)
+# **segments_by_segmentname_get**
+> SegmentDetailsApi5Envelope segments_by_segmentname_get(segment_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Load Segment
+Get Segment
 
-Returns details for the specified segment. Required Access Level: ViewContacts
+Returns one segment. The name 'All Contacts' returns the built-in segment of every contact, which every account has. An account without marketing features has no other segments. Required Access Level: ViewContacts
 
 ### Example
 
@@ -100,14 +106,14 @@ Returns details for the specified segment. Required Access Level: ViewContacts
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.segment import Segment
+from ElasticEmail.models.segment_details_api5_envelope import SegmentDetailsApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -125,15 +131,16 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.SegmentsApi(api_client)
-    name = 'name_example' # str | Name of the segment you want to load. Will load all contacts if the 'All Contacts' name has been provided
+    segment_name = 'segment_name_example' # str | Exact segment name.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Load Segment
-        api_response = api_instance.segments_by_name_get(name)
-        print("The response of SegmentsApi->segments_by_name_get:\n")
+        # Get Segment
+        api_response = api_instance.segments_by_segmentname_get(segment_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of SegmentsApi->segments_by_segmentname_get:\n")
         pprint(api_response)
     except Exception as e:
-        print("Exception when calling SegmentsApi->segments_by_name_get: %s\n" % e)
+        print("Exception when calling SegmentsApi->segments_by_segmentname_get: %s\n" % e)
 ```
 
 
@@ -143,11 +150,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| Name of the segment you want to load. Will load all contacts if the &#39;All Contacts&#39; name has been provided | 
+ **segment_name** | **str**| Exact segment name. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**Segment**](Segment.md)
+[**SegmentDetailsApi5Envelope**](SegmentDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -156,22 +164,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **segments_by_name_put**
-> Segment segments_by_name_put(name, segment_payload)
+# **segments_by_segmentname_patch**
+> SegmentDetailsApi5Envelope segments_by_segmentname_patch(segment_name, segment_changes, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Update Segment
 
-Rename or change RULE for your segment. Required Access Level: ModifyContacts
+Renames a segment or changes its rule. Only the fields in the body change: a field left out, or sent as null, keeps its current value. A new rule needs at least one complete condition, as when the segment is created. Campaigns that use the segment follow a rename. The built-in segment 'All Contacts' cannot be changed. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -179,15 +188,15 @@ Rename or change RULE for your segment. Required Access Level: ModifyContacts
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.segment import Segment
-from ElasticEmail.models.segment_payload import SegmentPayload
+from ElasticEmail.models.segment_changes import SegmentChanges
+from ElasticEmail.models.segment_details_api5_envelope import SegmentDetailsApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -205,16 +214,17 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.SegmentsApi(api_client)
-    name = 'My Segment 1' # str | Name of your segment.
-    segment_payload = ElasticEmail.SegmentPayload() # SegmentPayload | 
+    segment_name = 'segment_name_example' # str | Exact current segment name.
+    segment_changes = ElasticEmail.SegmentChanges() # SegmentChanges | Values to change.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Update Segment
-        api_response = api_instance.segments_by_name_put(name, segment_payload)
-        print("The response of SegmentsApi->segments_by_name_put:\n")
+        api_response = api_instance.segments_by_segmentname_patch(segment_name, segment_changes, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of SegmentsApi->segments_by_segmentname_patch:\n")
         pprint(api_response)
     except Exception as e:
-        print("Exception when calling SegmentsApi->segments_by_name_put: %s\n" % e)
+        print("Exception when calling SegmentsApi->segments_by_segmentname_patch: %s\n" % e)
 ```
 
 
@@ -224,12 +234,13 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| Name of your segment. | 
- **segment_payload** | [**SegmentPayload**](SegmentPayload.md)|  | 
+ **segment_name** | **str**| Exact current segment name. | 
+ **segment_changes** | [**SegmentChanges**](SegmentChanges.md)| Values to change. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**Segment**](Segment.md)
+[**SegmentDetailsApi5Envelope**](SegmentDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -238,22 +249,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **segments_get**
-> List[Segment] segments_get(limit=limit, offset=offset)
+> SegmentDetailsListApi5Envelope segments_get(limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Load Segments
+List Segments
 
-Returns a list of all your available Segments. Required Access Level: ViewContacts
+Returns the account's segments, oldest first. The built-in segment 'All Contacts' is not listed; read it by name. An account without marketing features has no segments. Required Access Level: ViewContacts
 
 ### Example
 
@@ -261,14 +273,14 @@ Returns a list of all your available Segments. Required Access Level: ViewContac
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.segment import Segment
+from ElasticEmail.models.segment_details_list_api5_envelope import SegmentDetailsListApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -286,12 +298,13 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.SegmentsApi(api_client)
-    limit = 100 # int | Maximum number of returned items. (optional)
-    offset = 20 # int | How many items should be returned ahead. (optional)
+    limit = 50 # int | How many segments to return. (optional) (default to 50)
+    offset = 0 # int | How many segments to skip. (optional) (default to 0)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Load Segments
-        api_response = api_instance.segments_get(limit=limit, offset=offset)
+        # List Segments
+        api_response = api_instance.segments_get(limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of SegmentsApi->segments_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -305,12 +318,13 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **limit** | **int**| Maximum number of returned items. | [optional] 
- **offset** | **int**| How many items should be returned ahead. | [optional] 
+ **limit** | **int**| How many segments to return. | [optional] [default to 50]
+ **offset** | **int**| How many segments to skip. | [optional] [default to 0]
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**List[Segment]**](Segment.md)
+[**SegmentDetailsListApi5Envelope**](SegmentDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -319,22 +333,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **segments_post**
-> Segment segments_post(segment_payload)
+> SegmentDetailsApi5Envelope segments_post(segment_to_add, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Add Segment
 
-Add a new segment, based on specified RULE. Required Access Level: ModifyContacts
+Creates a segment from a rule with at least one complete condition. A rule with none, such as All, would select every contact and is refused: campaigns reach every contact through the built-in segment 'All Contacts'. Required Access Level: ModifyContacts
 
 ### Example
 
@@ -342,15 +357,15 @@ Add a new segment, based on specified RULE. Required Access Level: ModifyContact
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.segment import Segment
-from ElasticEmail.models.segment_payload import SegmentPayload
+from ElasticEmail.models.segment_details_api5_envelope import SegmentDetailsApi5Envelope
+from ElasticEmail.models.segment_to_add import SegmentToAdd
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -368,11 +383,12 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.SegmentsApi(api_client)
-    segment_payload = ElasticEmail.SegmentPayload() # SegmentPayload | 
+    segment_to_add = ElasticEmail.SegmentToAdd() # SegmentToAdd | The segment to create.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Add Segment
-        api_response = api_instance.segments_post(segment_payload)
+        api_response = api_instance.segments_post(segment_to_add, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of SegmentsApi->segments_post:\n")
         pprint(api_response)
     except Exception as e:
@@ -386,11 +402,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **segment_payload** | [**SegmentPayload**](SegmentPayload.md)|  | 
+ **segment_to_add** | [**SegmentToAdd**](SegmentToAdd.md)| The segment to create. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**Segment**](Segment.md)
+[**SegmentDetailsApi5Envelope**](SegmentDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -399,13 +416,14 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**201** | Created |  -  |
+**201** | Created |  * Location -  <br>  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

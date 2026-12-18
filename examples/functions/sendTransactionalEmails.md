@@ -31,15 +31,15 @@ import sys
 import uuid
 import ElasticEmail
 from ElasticEmail.models.email_content import EmailContent
-from ElasticEmail.models.body_part import BodyPart
-from ElasticEmail.models.body_content_type import BodyContentType
-from ElasticEmail.models.transactional_recipient import TransactionalRecipient
-from ElasticEmail.models.email_transactional_message_data import EmailTransactionalMessageData
+from ElasticEmail.models.email_body_part import EmailBodyPart
+from ElasticEmail.models.email_body_type import EmailBodyType
+from ElasticEmail.models.transactional_email_recipients import TransactionalEmailRecipients
+from ElasticEmail.models.transactional_email import TransactionalEmail
 ```
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
 
-Defining the host is optional and defaults to https://api.elasticemail.com/v4
+Defining the host is optional and defaults to https://api.elasticemail.com/v5
 
 ```python
 configuration = ElasticEmail.Configuration()
@@ -71,21 +71,21 @@ First you need to specify email details:
 
 
 ```python
-    email_transactional_message_data = EmailTransactionalMessageData(
-        Recipients=TransactionalRecipient(
+    transactional_email = TransactionalEmail(
+        Recipients=TransactionalEmailRecipients(
             To=[
                 "johnsmith@domain.com",
             ],
         ),
         Content=EmailContent(
             Body=[
-                BodyPart(
-                    ContentType=BodyContentType("HTML"),
+                EmailBodyPart(
+                    ContentType=EmailBodyType("Html"),
                     Content="<strong>Mail content.<strong>",
                     Charset="utf-8",
                 ),
-                BodyPart(
-                    ContentType=BodyContentType("PlainText"),
+                EmailBodyPart(
+                    ContentType=EmailBodyType("PlainText"),
                     Content="Mail content.",
                     Charset="utf-8",
                 ),
@@ -108,11 +108,11 @@ Use try & except block to call `emails_transactional_post` method from the API t
 ```python
     try:
         # Send Transactional Email
-        api_response = api_instance.emails_transactional_post(email_transactional_message_data, idempotency_key=idempotency_key)
-        print(f"Email sent. TransactionID: {api_response.transaction_id}")
+        api_response = api_instance.emails_transactional_post(transactional_email, idempotency_key=idempotency_key)
+        print(f"Email sent. TransactionID: {api_response.data.transaction_id}")
         print(f"Idempotency-Key: {idempotency_key}")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling EmailsApi->emails_transactional_post: %s\n" % e)
+        print("Exception when calling EmailsApi->emails_transactional_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 
@@ -124,12 +124,12 @@ import sys
 import uuid
 import ElasticEmail
 from ElasticEmail.models.email_content import EmailContent
-from ElasticEmail.models.body_part import BodyPart
-from ElasticEmail.models.body_content_type import BodyContentType
-from ElasticEmail.models.transactional_recipient import TransactionalRecipient
-from ElasticEmail.models.email_transactional_message_data import EmailTransactionalMessageData
+from ElasticEmail.models.email_body_part import EmailBodyPart
+from ElasticEmail.models.email_body_type import EmailBodyType
+from ElasticEmail.models.transactional_email_recipients import TransactionalEmailRecipients
+from ElasticEmail.models.transactional_email import TransactionalEmail
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -146,21 +146,21 @@ Limit of 50 maximum recipients.
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.EmailsApi(api_client)
-    email_transactional_message_data = EmailTransactionalMessageData(
-        Recipients=TransactionalRecipient(
+    transactional_email = TransactionalEmail(
+        Recipients=TransactionalEmailRecipients(
             To=[
                 "johnsmith@domain.com",
             ],
         ),
         Content=EmailContent(
             Body=[
-                BodyPart(
-                    ContentType=BodyContentType("HTML"),
+                EmailBodyPart(
+                    ContentType=EmailBodyType("Html"),
                     Content="<strong>Mail content.<strong>",
                     Charset="utf-8",
                 ),
-                BodyPart(
-                    ContentType=BodyContentType("PlainText"),
+                EmailBodyPart(
+                    ContentType=EmailBodyType("PlainText"),
                     Content="Mail content.",
                     Charset="utf-8",
                 ),
@@ -169,18 +169,18 @@ with ElasticEmail.ApiClient(configuration) as api_client:
             ReplyTo="myemail@domain.com",
             Subject="Example transactional email",
         ),
-    ) # EmailTransactionalMessageData | Email data
+    ) # TransactionalEmail | Email data
 
     idempotency_key = str(uuid.uuid4())
 
 
     try:
         # Send Transactional Email
-        api_response = api_instance.emails_transactional_post(email_transactional_message_data, idempotency_key=idempotency_key)
-        print(f"Email sent. TransactionID: {api_response.transaction_id}")
+        api_response = api_instance.emails_transactional_post(transactional_email, idempotency_key=idempotency_key)
+        print(f"Email sent. TransactionID: {api_response.data.transaction_id}")
         print(f"Idempotency-Key: {idempotency_key}")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling EmailsApi->emails_transactional_post: %s\n" % e)
+        print("Exception when calling EmailsApi->emails_transactional_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 ## Run the code

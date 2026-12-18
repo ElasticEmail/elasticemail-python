@@ -26,14 +26,14 @@ Load libraries using below code:
 import os
 import sys
 import ElasticEmail
-from ElasticEmail.models.export_file_formats import ExportFileFormats
-from ElasticEmail.models.compression_format import CompressionFormat
+from ElasticEmail.models.contact_export_file_format import ContactExportFileFormat
+from ElasticEmail.models.contact_export_compression_format import ContactExportCompressionFormat
 from pprint import pprint
 ```
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
 
-Defining the host is optional and defaults to https://api.elasticemail.com/v4
+Defining the host is optional and defaults to https://api.elasticemail.com/v5
 
 ```python
 configuration = ElasticEmail.Configuration()
@@ -56,34 +56,33 @@ Create an instance of ContactsApi that will be used to create a file with export
 
 Create options variables:
 - fileFormat - specify format in which file should be created, options are: "Csv" "Xml" "Json".
-- emails - select contacts to export by providing array of emails
+- compressionFormat - "None" or "Zip"
 - fileName - you can specify file name of your choice
 
 Other options:
-- rule - eg. `rule=Status%20=%20Engaged` – Query used for filtering
-- compressionFormat - "None" or "Zip"
+- to export only some contacts, call `contacts_export_by_rule_post` with a rule (eg. `Status = Engaged`) or `contacts_export_post` with an array of emails
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/contactsExportPost
+> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/contactsExportAllPost
 
 ```python
-            file_format=ExportFileFormats("Csv"),
-            compression_format=CompressionFormat("None"),
+            file_format=ContactExportFileFormat("Csv"),
+            compression_format=ContactExportCompressionFormat("None"),
             file_name="exported.csv",
 ```
 
-Use try & except block to call `contacts_export_post` method from the API to export contacts: 
+Use try & except block to call `contacts_export_all_post` method from the API to export contacts: 
 
 ```python
     try:
         # Export Contacts
-        api_response = api_instance.contacts_export_post(
-            file_format=ExportFileFormats("Csv"),
-            compression_format=CompressionFormat("None"),
+        api_response = api_instance.contacts_export_all_post(
+            file_format=ContactExportFileFormat("Csv"),
+            compression_format=ContactExportCompressionFormat("None"),
             file_name="exported.csv",
         )
-        pprint(api_response)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ContactsApi->contacts_export_post: %s\n" % e)
+        print("Exception when calling ContactsApi->contacts_export_all_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 
@@ -93,11 +92,11 @@ Use try & except block to call `contacts_export_post` method from the API to exp
 import os
 import sys
 import ElasticEmail
-from ElasticEmail.models.export_file_formats import ExportFileFormats
-from ElasticEmail.models.compression_format import CompressionFormat
+from ElasticEmail.models.contact_export_file_format import ContactExportFileFormat
+from ElasticEmail.models.contact_export_compression_format import ContactExportCompressionFormat
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -111,10 +110,10 @@ Export contacts
 Example api call that exports selected contacts to downloadable file.
 Options:
 fileFormat: "Csv" "Xml" "Json" – Format of the exported file
-emails: [mail@contact.com,mail1@contact.com,mail2@contact.com] – Array of contact emails
 compressionFormat: "None" "Zip"
 fileName=filename.txt – Name of your file including extension.
-rule: rule="Status%20=%20Engaged" – Query used for filtering.
+To export only some contacts, use contacts_export_by_rule_post (a rule such as "Status = Engaged")
+or contacts_export_post (a list of emails).
 """
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
@@ -122,14 +121,14 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
     try:
         # Export Contacts
-        api_response = api_instance.contacts_export_post(
-            file_format=ExportFileFormats("Csv"),
-            compression_format=CompressionFormat("None"),
+        api_response = api_instance.contacts_export_all_post(
+            file_format=ContactExportFileFormat("Csv"),
+            compression_format=ContactExportCompressionFormat("None"),
             file_name="exported.csv",
         )
-        pprint(api_response)
+        pprint(api_response.data)
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ContactsApi->contacts_export_post: %s\n" % e)
+        print("Exception when calling ContactsApi->contacts_export_all_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 ## Run the code

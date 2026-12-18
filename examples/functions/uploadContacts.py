@@ -2,7 +2,7 @@ import os
 import sys
 import ElasticEmail
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 configuration = ElasticEmail.Configuration()
 
 # Read the API key from the ELASTICEMAIL_API_KEY environment variable
@@ -31,8 +31,9 @@ with ElasticEmail.ApiClient(configuration) as api_client:
             api_instance.contacts_import_post(
                 list_name="example list",
                 encoding_name="utf-8",
-                file=contacts_file.read(),
+                body=contacts_file.read(),
+                content_disposition='attachment; filename="contacts.csv"',
             )
             print("Contacts uploaded.")
     except ElasticEmail.ApiException as e:
-        print("Exception when calling ContactsApi->contacts_import_post: %s\n" % e)
+        print("Exception when calling ContactsApi->contacts_import_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))

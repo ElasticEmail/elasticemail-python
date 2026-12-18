@@ -33,17 +33,16 @@ import sys
 import uuid
 import ElasticEmail
 from pprint import pprint
-import base64
 from pathlib import Path
 ```
 
 Read your API key from the `ELASTICEMAIL_API_KEY` environment variable and stop with a clear message if it isn't set (remember to check a required access level).
 
-Defining the host is optional and defaults to https://api.elasticemail.com/v4
+Defining the host is optional and defaults to https://api.elasticemail.com/v5
 
 ```python
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 api_key = os.environ.get('ELASTICEMAIL_API_KEY')
@@ -72,7 +71,7 @@ Load the file you want to attach. The snippet looks for `invoice.pdf` next to yo
         raise SystemExit(0)
 
     with open(invoice_path, 'rb') as file:
-        binData = file.read()
+        bin_data = file.read()
 ```
 
 Next you need to specify email details:
@@ -81,27 +80,27 @@ Next you need to specify email details:
     - body parts – in HTML, PlainText or in both
     - from email – it needs to be your validated email address
     - email subject
-    - attachments – file content encoded in base64 and the file name the recipient will see
+The attachment is sent as a file part of the request, with the file name the recipient will see.
 
-> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/emailsTransactionalPost
+> Find out more by checking our API's documentation: https://elasticemail.com/developers/api-documentation/rest-api#operation/emailsTransactionalWith-attachmentsPost
 
 
 ```python
-    email_transactional_message_data = ElasticEmail.EmailTransactionalMessageData(
-        Recipients=ElasticEmail.TransactionalRecipient(
+    transactional_email = ElasticEmail.TransactionalEmail(
+        Recipients=ElasticEmail.TransactionalEmailRecipients(
             To=[
                 "RECIPIENT@EMAIL.ADDRESS",
             ],
         ),
         Content=ElasticEmail.EmailContent(
             Body=[
-                ElasticEmail.BodyPart(
-                    ContentType=ElasticEmail.BodyContentType("HTML"),
+                ElasticEmail.EmailBodyPart(
+                    ContentType=ElasticEmail.EmailBodyType("Html"),
                     Content="<strong>Mail content.<strong>",
                     Charset="utf-8",
                 ),
-                ElasticEmail.BodyPart(
-                    ContentType=ElasticEmail.BodyContentType("PlainText"),
+                ElasticEmail.EmailBodyPart(
+                    ContentType=ElasticEmail.EmailBodyType("PlainText"),
                     Content="Mail content.",
                     Charset="utf-8",
                 ),
@@ -109,12 +108,6 @@ Next you need to specify email details:
             From="SENDER@EMAIL.ADDRESS",
             ReplyTo="SENDER@EMAIL.ADDRESS",
             Subject="Example transactional email with attachment",
-            Attachments=[
-                ElasticEmail.MessageAttachment(
-                    BinaryContent=base64.b64encode(binData).decode('utf-8'),
-                    Name="Invoice.pdf"
-                )
-            ]
         ),
     )
 ```
@@ -125,16 +118,16 @@ Create an idempotency key for this send. If the request times out, retry it with
     idempotency_key = str(uuid.uuid4())
 ```
 
-Use try & except block to call `emails_transactional_post` method from the API to send an email, passing the idempotency key, and print the `TransactionID` next to the key: 
+Use try & except block to call `emails_transactional_with_attachments_post` method from the API to send an email, passing the idempotency key, and print the `TransactionID` next to the key: 
 
 ```python
     try:
-        api_response = api_instance.emails_transactional_post(email_transactional_message_data, idempotency_key=idempotency_key)
-        print("The response of EmailsApi->emails_transactional_post:\n")
-        pprint(api_response)
-        print(f"TransactionID: {api_response.transaction_id}, Idempotency-Key: {idempotency_key}")
-    except Exception as e:
-        print("Exception when calling EmailsApi->emails_transactional_post: %s\n" % e)
+        api_response = api_instance.emails_transactional_with_attachments_post(transactional_email, [("Invoice.pdf", bin_data)], idempotency_key=idempotency_key)
+        print("The response of EmailsApi->emails_transactional_with_attachments_post:\n")
+        pprint(api_response.data)
+        print(f"TransactionID: {api_response.data.transaction_id}, Idempotency-Key: {idempotency_key}")
+    except ElasticEmail.ApiException as e:
+        print("Exception when calling EmailsApi->emails_transactional_with_attachments_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 
@@ -146,11 +139,10 @@ import sys
 import uuid
 import ElasticEmail
 from pprint import pprint
-import base64
 from pathlib import Path
 
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 api_key = os.environ.get('ELASTICEMAIL_API_KEY')
@@ -167,23 +159,23 @@ with ElasticEmail.ApiClient(configuration) as api_client:
         raise SystemExit(0)
 
     with open(invoice_path, 'rb') as file:
-        binData = file.read()
+        bin_data = file.read()
 
-    email_transactional_message_data = ElasticEmail.EmailTransactionalMessageData(
-        Recipients=ElasticEmail.TransactionalRecipient(
+    transactional_email = ElasticEmail.TransactionalEmail(
+        Recipients=ElasticEmail.TransactionalEmailRecipients(
             To=[
                 "RECIPIENT@EMAIL.ADDRESS",
             ],
         ),
         Content=ElasticEmail.EmailContent(
             Body=[
-                ElasticEmail.BodyPart(
-                    ContentType=ElasticEmail.BodyContentType("HTML"),
+                ElasticEmail.EmailBodyPart(
+                    ContentType=ElasticEmail.EmailBodyType("Html"),
                     Content="<strong>Mail content.<strong>",
                     Charset="utf-8",
                 ),
-                ElasticEmail.BodyPart(
-                    ContentType=ElasticEmail.BodyContentType("PlainText"),
+                ElasticEmail.EmailBodyPart(
+                    ContentType=ElasticEmail.EmailBodyType("PlainText"),
                     Content="Mail content.",
                     Charset="utf-8",
                 ),
@@ -191,24 +183,18 @@ with ElasticEmail.ApiClient(configuration) as api_client:
             From="SENDER@EMAIL.ADDRESS",
             ReplyTo="SENDER@EMAIL.ADDRESS",
             Subject="Example transactional email with attachment",
-            Attachments=[
-                ElasticEmail.MessageAttachment(
-                    BinaryContent=base64.b64encode(binData).decode('utf-8'),
-                    Name="Invoice.pdf"
-                )
-            ]
         ),
     )
 
     idempotency_key = str(uuid.uuid4())
 
     try:
-        api_response = api_instance.emails_transactional_post(email_transactional_message_data, idempotency_key=idempotency_key)
-        print("The response of EmailsApi->emails_transactional_post:\n")
-        pprint(api_response)
-        print(f"TransactionID: {api_response.transaction_id}, Idempotency-Key: {idempotency_key}")
-    except Exception as e:
-        print("Exception when calling EmailsApi->emails_transactional_post: %s\n" % e)
+        api_response = api_instance.emails_transactional_with_attachments_post(transactional_email, [("Invoice.pdf", bin_data)], idempotency_key=idempotency_key)
+        print("The response of EmailsApi->emails_transactional_with_attachments_post:\n")
+        pprint(api_response.data)
+        print(f"TransactionID: {api_response.data.transaction_id}, Idempotency-Key: {idempotency_key}")
+    except ElasticEmail.ApiException as e:
+        print("Exception when calling EmailsApi->emails_transactional_with_attachments_post: %s %s\n" % (e.status, getattr(e.data, "code", e.body)))
 ```
 
 ## Run the code

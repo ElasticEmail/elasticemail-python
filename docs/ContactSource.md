@@ -1,5 +1,6 @@
 # ContactSource
 
+Where a contact was added from.
 
 ## Enum
 

@@ -1,24 +1,24 @@
 # ElasticEmail.CampaignsApi
 
-All URIs are relative to *https://api.elasticemail.com/v4*
+All URIs are relative to *https://api.elasticemail.com/v5*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**campaigns_automation_by_name_trigger_post**](CampaignsApi.md#campaigns_automation_by_name_trigger_post) | **POST** /campaigns/automation/{name}/trigger | Trigger Automation for Contact
-[**campaigns_by_name_delete**](CampaignsApi.md#campaigns_by_name_delete) | **DELETE** /campaigns/{name} | Delete Campaign
-[**campaigns_by_name_get**](CampaignsApi.md#campaigns_by_name_get) | **GET** /campaigns/{name} | Load Campaign
-[**campaigns_by_name_pause_put**](CampaignsApi.md#campaigns_by_name_pause_put) | **PUT** /campaigns/{name}/pause | Pause Campaign
-[**campaigns_by_name_put**](CampaignsApi.md#campaigns_by_name_put) | **PUT** /campaigns/{name} | Update Campaign
-[**campaigns_get**](CampaignsApi.md#campaigns_get) | **GET** /campaigns | Load Campaigns
+[**campaigns_automation_by_automationname_trigger_post**](CampaignsApi.md#campaigns_automation_by_automationname_trigger_post) | **POST** /campaigns/automation/{automationName}/trigger | Trigger Automation for Contact
+[**campaigns_by_campaignname_delete**](CampaignsApi.md#campaigns_by_campaignname_delete) | **DELETE** /campaigns/{campaignName} | Delete Campaign
+[**campaigns_by_campaignname_get**](CampaignsApi.md#campaigns_by_campaignname_get) | **GET** /campaigns/{campaignName} | Load Campaign
+[**campaigns_by_campaignname_pause_put**](CampaignsApi.md#campaigns_by_campaignname_pause_put) | **PUT** /campaigns/{campaignName}/pause | Pause Campaign
+[**campaigns_by_campaignname_put**](CampaignsApi.md#campaigns_by_campaignname_put) | **PUT** /campaigns/{campaignName} | Update Campaign
+[**campaigns_get**](CampaignsApi.md#campaigns_get) | **GET** /campaigns | List Campaigns
 [**campaigns_post**](CampaignsApi.md#campaigns_post) | **POST** /campaigns | Add Campaign
 
 
-# **campaigns_automation_by_name_trigger_post**
-> campaigns_automation_by_name_trigger_post(name, contact_email)
+# **campaigns_automation_by_automationname_trigger_post**
+> Api5Envelope campaigns_automation_by_automationname_trigger_post(automation_name, contact_email, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Trigger Automation for Contact
 
-Manually trigger an Automation for a contact. Required Access Level: ModifyAutomations
+Manually starts an automation for one contact. Required Access Level: ModifyAutomations
 
 ### Example
 
@@ -26,13 +26,14 @@ Manually trigger an Automation for a contact. Required Access Level: ModifyAutom
 
 ```python
 import ElasticEmail
+from ElasticEmail.models.api5_envelope import Api5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -50,14 +51,17 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.CampaignsApi(api_client)
-    name = 'name_example' # str | 
-    contact_email = 'contact_email_example' # str | 
+    automation_name = 'automation_name_example' # str | Name of the automation to start.
+    contact_email = 'contact_email_example' # str | Email address of the contact to enter into the automation.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Trigger Automation for Contact
-        api_instance.campaigns_automation_by_name_trigger_post(name, contact_email)
+        api_response = api_instance.campaigns_automation_by_automationname_trigger_post(automation_name, contact_email, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of CampaignsApi->campaigns_automation_by_automationname_trigger_post:\n")
+        pprint(api_response)
     except Exception as e:
-        print("Exception when calling CampaignsApi->campaigns_automation_by_name_trigger_post: %s\n" % e)
+        print("Exception when calling CampaignsApi->campaigns_automation_by_automationname_trigger_post: %s\n" % e)
 ```
 
 
@@ -67,12 +71,13 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**|  | 
- **contact_email** | **str**|  | 
+ **automation_name** | **str**| Name of the automation to start. | 
+ **contact_email** | **str**| Email address of the contact to enter into the automation. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**Api5Envelope**](Api5Envelope.md)
 
 ### Authorization
 
@@ -81,22 +86,23 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **campaigns_by_name_delete**
-> campaigns_by_name_delete(name)
+# **campaigns_by_campaignname_delete**
+> Api5Envelope campaigns_by_campaignname_delete(campaign_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Delete Campaign
 
-Delete the specific campaign.  This does not cancel in progress email, see Cancel In Progress. Required Access Level: ModifyCampaigns
+Deletes a campaign. It does not cancel email already in progress. Required Access Level: ModifyCampaigns
 
 ### Example
 
@@ -104,13 +110,14 @@ Delete the specific campaign.  This does not cancel in progress email, see Cance
 
 ```python
 import ElasticEmail
+from ElasticEmail.models.api5_envelope import Api5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -128,13 +135,16 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.CampaignsApi(api_client)
-    name = 'name_example' # str | Name of Campaign to delete
+    campaign_name = 'campaign_name_example' # str | Name of the campaign to delete.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Delete Campaign
-        api_instance.campaigns_by_name_delete(name)
+        api_response = api_instance.campaigns_by_campaignname_delete(campaign_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of CampaignsApi->campaigns_by_campaignname_delete:\n")
+        pprint(api_response)
     except Exception as e:
-        print("Exception when calling CampaignsApi->campaigns_by_name_delete: %s\n" % e)
+        print("Exception when calling CampaignsApi->campaigns_by_campaignname_delete: %s\n" % e)
 ```
 
 
@@ -144,11 +154,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| Name of Campaign to delete | 
+ **campaign_name** | **str**| Name of the campaign to delete. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**Api5Envelope**](Api5Envelope.md)
 
 ### Authorization
 
@@ -157,22 +168,23 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **campaigns_by_name_get**
-> Campaign campaigns_by_name_get(name)
+# **campaigns_by_campaignname_get**
+> CampaignDetailsApi5Envelope campaigns_by_campaignname_get(campaign_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Load Campaign
 
-Returns the specified campaign details. Required Access Level: ViewCampaigns
+Returns a campaign definition by name. Required Access Level: ViewCampaigns
 
 ### Example
 
@@ -180,14 +192,14 @@ Returns the specified campaign details. Required Access Level: ViewCampaigns
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.campaign import Campaign
+from ElasticEmail.models.campaign_details_api5_envelope import CampaignDetailsApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -205,15 +217,16 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.CampaignsApi(api_client)
-    name = 'name_example' # str | Name of Campaign to get
+    campaign_name = 'campaign_name_example' # str | Name of the campaign to return.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Load Campaign
-        api_response = api_instance.campaigns_by_name_get(name)
-        print("The response of CampaignsApi->campaigns_by_name_get:\n")
+        api_response = api_instance.campaigns_by_campaignname_get(campaign_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of CampaignsApi->campaigns_by_campaignname_get:\n")
         pprint(api_response)
     except Exception as e:
-        print("Exception when calling CampaignsApi->campaigns_by_name_get: %s\n" % e)
+        print("Exception when calling CampaignsApi->campaigns_by_campaignname_get: %s\n" % e)
 ```
 
 
@@ -223,11 +236,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| Name of Campaign to get | 
+ **campaign_name** | **str**| Name of the campaign to return. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**Campaign**](Campaign.md)
+[**CampaignDetailsApi5Envelope**](CampaignDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -236,22 +250,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **campaigns_by_name_pause_put**
-> campaigns_by_name_pause_put(name)
+# **campaigns_by_campaignname_pause_put**
+> CampaignDetailsApi5Envelope campaigns_by_campaignname_pause_put(campaign_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Pause Campaign
 
-Pauses the specific campaign, cancelling emails that are waiting to be sent. Required Access Level: ModifyCampaigns
+Stops an Active, Processing or Sending campaign. When cancellation changes the campaign, it and its pending content become Cancelled. A future scheduled or recurring campaign remains Active and the response instructs the caller to update it to Paused instead. Required Access Level: ModifyCampaigns
 
 ### Example
 
@@ -259,13 +274,14 @@ Pauses the specific campaign, cancelling emails that are waiting to be sent. Req
 
 ```python
 import ElasticEmail
+from ElasticEmail.models.campaign_details_api5_envelope import CampaignDetailsApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -283,13 +299,16 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.CampaignsApi(api_client)
-    name = 'name_example' # str | Name of Campaign to pause
+    campaign_name = 'campaign_name_example' # str | Name of the campaign to pause.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Pause Campaign
-        api_instance.campaigns_by_name_pause_put(name)
+        api_response = api_instance.campaigns_by_campaignname_pause_put(campaign_name, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of CampaignsApi->campaigns_by_campaignname_pause_put:\n")
+        pprint(api_response)
     except Exception as e:
-        print("Exception when calling CampaignsApi->campaigns_by_name_pause_put: %s\n" % e)
+        print("Exception when calling CampaignsApi->campaigns_by_campaignname_pause_put: %s\n" % e)
 ```
 
 
@@ -299,11 +318,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| Name of Campaign to pause | 
+ **campaign_name** | **str**| Name of the campaign to pause. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-void (empty response body)
+[**CampaignDetailsApi5Envelope**](CampaignDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -312,22 +332,23 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **campaigns_by_name_put**
-> Campaign campaigns_by_name_put(name, campaign)
+# **campaigns_by_campaignname_put**
+> CampaignDetailsApi5Envelope campaigns_by_campaignname_put(campaign_name, campaign_to_save, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Update Campaign
 
-Updates a previously added campaign.  Only Active and Paused campaigns can be updated. Required Access Level: ModifyCampaigns
+Replaces a Draft, Active or Paused campaign's definition. The name in the path identifies it and cannot be changed. Required Access Level: ModifyCampaigns
 
 ### Example
 
@@ -335,14 +356,15 @@ Updates a previously added campaign.  Only Active and Paused campaigns can be up
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.campaign import Campaign
+from ElasticEmail.models.campaign_details_api5_envelope import CampaignDetailsApi5Envelope
+from ElasticEmail.models.campaign_to_save import CampaignToSave
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -360,16 +382,17 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.CampaignsApi(api_client)
-    name = 'name_example' # str | Name of Campaign to update
-    campaign = ElasticEmail.Campaign() # Campaign | JSON representation of a campaign
+    campaign_name = 'campaign_name_example' # str | Name of the campaign to replace.
+    campaign_to_save = ElasticEmail.CampaignToSave() # CampaignToSave | Complete replacement definition.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Update Campaign
-        api_response = api_instance.campaigns_by_name_put(name, campaign)
-        print("The response of CampaignsApi->campaigns_by_name_put:\n")
+        api_response = api_instance.campaigns_by_campaignname_put(campaign_name, campaign_to_save, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
+        print("The response of CampaignsApi->campaigns_by_campaignname_put:\n")
         pprint(api_response)
     except Exception as e:
-        print("Exception when calling CampaignsApi->campaigns_by_name_put: %s\n" % e)
+        print("Exception when calling CampaignsApi->campaigns_by_campaignname_put: %s\n" % e)
 ```
 
 
@@ -379,12 +402,13 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **name** | **str**| Name of Campaign to update | 
- **campaign** | [**Campaign**](Campaign.md)| JSON representation of a campaign | 
+ **campaign_name** | **str**| Name of the campaign to replace. | 
+ **campaign_to_save** | [**CampaignToSave**](CampaignToSave.md)| Complete replacement definition. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**Campaign**](Campaign.md)
+[**CampaignDetailsApi5Envelope**](CampaignDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -393,22 +417,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **campaigns_get**
-> List[Campaign] campaigns_get(search=search, offset=offset, limit=limit)
+> CampaignDetailsListApi5Envelope campaigns_get(search=search, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
-Load Campaigns
+List Campaigns
 
-Returns a list all of your campaigns. Limited to 1000 results. Required Access Level: ViewCampaigns
+Returns campaigns matching an optional name fragment. Follow page.next until has_more is false; unlike v4, this endpoint never silently cuts a list at one thousand records. Required Access Level: ViewCampaigns
 
 ### Example
 
@@ -416,14 +441,14 @@ Returns a list all of your campaigns. Limited to 1000 results. Required Access L
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.campaign import Campaign
+from ElasticEmail.models.campaign_details_list_api5_envelope import CampaignDetailsListApi5Envelope
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -441,13 +466,14 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.CampaignsApi(api_client)
-    search = 'search_example' # str | Text fragment used for searching in Campaign name (using the 'contains' rule) (optional)
-    offset = 20 # int | How many items should be returned ahead. (optional)
-    limit = 100 # int | Maximum number of returned items. (optional)
+    search = 'search_example' # str | Optional text fragment matched against campaign names. (optional)
+    limit = 50 # int | How many campaigns to return. (optional) (default to 50)
+    offset = 0 # int | How many campaigns to skip. (optional) (default to 0)
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
-        # Load Campaigns
-        api_response = api_instance.campaigns_get(search=search, offset=offset, limit=limit)
+        # List Campaigns
+        api_response = api_instance.campaigns_get(search=search, limit=limit, offset=offset, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of CampaignsApi->campaigns_get:\n")
         pprint(api_response)
     except Exception as e:
@@ -461,13 +487,14 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **search** | **str**| Text fragment used for searching in Campaign name (using the &#39;contains&#39; rule) | [optional] 
- **offset** | **int**| How many items should be returned ahead. | [optional] 
- **limit** | **int**| Maximum number of returned items. | [optional] 
+ **search** | **str**| Optional text fragment matched against campaign names. | [optional] 
+ **limit** | **int**| How many campaigns to return. | [optional] [default to 50]
+ **offset** | **int**| How many campaigns to skip. | [optional] [default to 0]
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**List[Campaign]**](Campaign.md)
+[**CampaignDetailsListApi5Envelope**](CampaignDetailsListApi5Envelope.md)
 
 ### Authorization
 
@@ -476,22 +503,23 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **campaigns_post**
-> Campaign campaigns_post(campaign)
+> CampaignDetailsApi5Envelope campaigns_post(campaign_to_save, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
 
 Add Campaign
 
-Add a campaign for processing. Required Access Level: ModifyCampaigns
+Creates a campaign. An Active campaign can begin delivery immediately; create it as Draft or Paused when it needs review first. Required Access Level: ModifyCampaigns
 
 ### Example
 
@@ -499,14 +527,15 @@ Add a campaign for processing. Required Access Level: ModifyCampaigns
 
 ```python
 import ElasticEmail
-from ElasticEmail.models.campaign import Campaign
+from ElasticEmail.models.campaign_details_api5_envelope import CampaignDetailsApi5Envelope
+from ElasticEmail.models.campaign_to_save import CampaignToSave
 from ElasticEmail.rest import ApiException
 from pprint import pprint
 
-# Defining the host is optional and defaults to https://api.elasticemail.com/v4
+# Defining the host is optional and defaults to https://api.elasticemail.com/v5
 # See configuration.py for a list of all supported configuration parameters.
 configuration = ElasticEmail.Configuration(
-    host = "https://api.elasticemail.com/v4"
+    host = "https://api.elasticemail.com/v5"
 )
 
 # The client must configure the authentication and authorization parameters
@@ -524,11 +553,12 @@ configuration.api_key['apikey'] = os.environ["API_KEY"]
 with ElasticEmail.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = ElasticEmail.CampaignsApi(api_client)
-    campaign = ElasticEmail.Campaign() # Campaign | JSON representation of a campaign
+    campaign_to_save = ElasticEmail.CampaignToSave() # CampaignToSave | Complete campaign definition.
+    x_elastic_email_impersonate_as = 'x_elastic_email_impersonate_as_example' # str | Email of a sub-account of the API key's account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key's own account. (optional)
 
     try:
         # Add Campaign
-        api_response = api_instance.campaigns_post(campaign)
+        api_response = api_instance.campaigns_post(campaign_to_save, x_elastic_email_impersonate_as=x_elastic_email_impersonate_as)
         print("The response of CampaignsApi->campaigns_post:\n")
         pprint(api_response)
     except Exception as e:
@@ -542,11 +572,12 @@ with ElasticEmail.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **campaign** | [**Campaign**](Campaign.md)| JSON representation of a campaign | 
+ **campaign_to_save** | [**CampaignToSave**](CampaignToSave.md)| Complete campaign definition. | 
+ **x_elastic_email_impersonate_as** | **str**| Email of a sub-account of the API key&#39;s account. The call then acts on that sub-account, as if made with its own key: for example, an email is sent from the sub-account. Leave it out to act on the key&#39;s own account. | [optional] 
 
 ### Return type
 
-[**Campaign**](Campaign.md)
+[**CampaignDetailsApi5Envelope**](CampaignDetailsApi5Envelope.md)
 
 ### Authorization
 
@@ -555,13 +586,14 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**201** | Created |  -  |
+**201** | Created |  * Location -  <br>  |
+**0** | The call could not be completed. See &#x60;code&#x60; for the reason and &#x60;type&#x60; for its documentation. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
